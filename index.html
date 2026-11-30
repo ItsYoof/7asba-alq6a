@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حاسبة القطة الذكية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bone: '#fafaf8',
+                        paper: '#ffffff',
+                        obsidian: '#18161a',
+                        electric: '#4823ff',
+                        voltage: '#7e78ff',
+                        iris: '#6d67fb',
+                        lilac: '#ede9ff',
+                        periwinkle: '#d9d2ff',
+                        chartreuse: '#e7ff6e',
+                        powder: '#99cefe',
+                        slateHelper: '#898b91',
+                        lavenderGray: '#9e99ab',
+                        midnight: '#1e1b22',
+                        graphite: '#222222',
+                        carbon: '#333333',
+                        destructive: '#e11d48',
+                    },
+                    fontFamily: {
+                        sans: ['Tajawal', 'Inter', 'sans-serif'],
+                        display: ['Tajawal', 'Plus Jakarta Sans', 'sans-serif'],
+                        num: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    borderRadius: {
+                        'card': '20px',
+                        'pill': '100px',
+                        'sm-card': '12px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --bone-canvas: #fafaf8;
+            --paper-white: #ffffff;
+            --obsidian-ink: #18161a;
+            --electric-violet: #4823ff;
+            --voltage-mid: #7e78ff;
+            --iris-accent: #6d67fb;
+            --lilac-wash: #ede9ff;
+            --periwinkle-border: #d9d2ff;
+            --chartreuse-receipt: #e7ff6e;
+            --midnight-surface: #1e1b22;
+            --slate-helper: #898b91;
+        }
+
+        html, body { min-height: 100%; }
+
+        body {
+            background-color: var(--bone-canvas);
+            color: var(--obsidian-ink);
+            font-family: 'Tajawal', 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            touch-action: manipulation;
+        }
+
+        .app-shell {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            width: 100%;
+            padding: 24px 16px 48px;
+            box-sizing: border-box;
+        }
+        @media (min-width: 640px) { .app-shell { padding: 32px 24px 56px; } }
+        @media (min-width: 1024px) { .app-shell { padding: 40px 32px 64px; } }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        @media (min-width: 640px) { .app-container { gap: 32px; } }
+        @media (min-width: 1024px) { .app-container { gap: 36px; } }
+
+        .display-heading {
+            font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+            font-size: clamp(32px, 6.5vw, 48px);
+            font-weight: 800;
+            line-height: 1.08;
+            letter-spacing: -0.032em;
+            color: var(--obsidian-ink);
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+            font-family: 'Plus Jakarta Sans', 'Inter', 'Tajawal', sans-serif;
+        }
+
+        .cake-card {
+            background-color: var(--paper-white);
+            border: 1px solid var(--periwinkle-border);
+            border-radius: 20px;
+        }
+        .cake-card-lilac {
+            background-color: var(--lilac-wash);
+            border: 1px solid var(--periwinkle-border);
+            border-radius: 20px;
+        }
+        .cake-card-midnight {
+            background-color: var(--midnight-surface);
+            border-radius: 20px;
+            color: #ffffff;
+        }
+
+        .cake-input {
+            background-color: var(--bone-canvas);
+            border: 1px solid var(--periwinkle-border);
+            border-radius: 12px;
+            color: var(--obsidian-ink);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
+        }
+        .cake-input:focus {
+            outline: none;
+            border-color: var(--electric-violet);
+            background-color: var(--paper-white);
+        }
+        .cake-input::placeholder { color: var(--slate-helper); font-weight: 400; }
+
+        .btn-electric {
+            background-color: var(--electric-violet);
+            color: #ffffff;
+            border-radius: 100px;
+            font-weight: 600;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+        .btn-electric:hover { background-color: var(--voltage-mid); }
+        .btn-electric:active { transform: scale(0.98); }
+
+        .btn-outline-electric {
+            background-color: transparent;
+            border: 1.5px solid var(--electric-violet);
+            color: var(--electric-violet);
+            border-radius: 100px;
+            font-weight: 600;
+            transition: background-color 0.2s ease, color 0.2s ease, transform 0.1s ease;
+        }
+        .btn-outline-electric:hover { background-color: var(--lilac-wash); }
+        .btn-outline-electric:active { transform: scale(0.98); }
+
+        .eyebrow-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--electric-violet);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        @media (min-width: 1024px) {
+            .sticky-aside { position: sticky; top: 24px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <div class="app-container">
+
+            <!-- Navigation Bar -->
+            <nav class="w-full flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-electric text-white flex items-center justify-center font-bold text-lg">
+                        <i class="ph-fill ph-receipt"></i>
+                    </div>
+                    <div class="flex flex-col">
+                        <span class="font-bold text-lg leading-none tracking-tight text-obsidian">قَطّة<span class="text-electric">.</span></span>
+                        <span class="text-[11px] font-medium text-slateHelper mt-0.5 hidden sm:inline">مركز إدارة مصاريف الطلعات</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold text-electric bg-lilac px-3.5 py-1.5 rounded-full">
+                        <i class="ph-fill ph-lightning"></i>
+                        توزيع ذكي وتلقائي
+                    </span>
+                    <button id="reset-app-btn" class="btn-outline-electric text-xs px-4 py-2 flex items-center gap-1.5">
+                        <i class="ph ph-arrow-counter-clockwise text-sm"></i>
+                        <span>إعادة ضبط البيانات</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Hero Header -->
+            <header class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                <div class="lg:col-span-7 flex flex-col gap-2.5">
+                    <span class="eyebrow-label">
+                        <i class="ph-fill ph-sparkle"></i>
+                        نظام التسوية المالية الذكي
+                    </span>
+                    <h1 class="display-heading">حاسبة القطة الذكية</h1>
+                    <p class="text-base sm:text-lg font-light text-slateHelper leading-relaxed max-w-xl">
+                        وزّع المصاريف بدقة متناهية، احسب مستحقات كل مشارك بأقل عدد تحويلات ممكنة، وشارك التقرير المعتمد فوراً.
+                    </p>
+                </div>
+
+                <div class="lg:col-span-5 cake-card p-5 flex flex-col gap-2.5">
+                    <label for="trip-name" class="text-xs font-bold text-obsidian flex items-center justify-between">
+                        <span class="flex items-center gap-1.5">
+                            <i class="ph-fill ph-flag-banner text-electric text-base"></i>
+                            عنوان الطلعة أو المناسبة
+                        </span>
+                        <span class="text-[11px] font-semibold text-electric bg-lilac px-2.5 py-0.5 rounded-full">قابل للتعديل</span>
+                    </label>
+                    <input type="text" id="trip-name" placeholder="مثال: عشاء الخميس، كشتة الثمامة..." value="قطة الطلعة" class="cake-input w-full font-bold px-4 py-3 text-base" />
+                </div>
+            </header>
+
+            <!-- Dashboard Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+                <!-- RIGHT COLUMN -->
+                <div class="lg:col-span-7 flex flex-col gap-6">
+
+                    <!-- Persons Block -->
+                    <section class="cake-card p-5 sm:p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between border-b border-lilac pb-3.5">
+                            <div class="flex flex-col gap-0.5">
+                                <span class="eyebrow-label text-[11px]">الخطوة الأولى</span>
+                                <h2 class="text-lg font-bold text-obsidian flex items-center gap-2">المشاركون في القطة</h2>
+                            </div>
+                            <span class="bg-lilac text-electric font-semibold text-xs px-3.5 py-1 rounded-full tabular-nums">
+                                <span id="persons-count">0</span> مشاركين
+                            </span>
+                        </div>
+
+                        <form id="add-person-form" class="flex flex-col sm:flex-row gap-2.5">
+                            <input type="text" id="person-name-input" placeholder="أدخل اسم المشارك..." class="cake-input flex-1 text-sm font-medium px-4 py-3" required />
+                            <button type="submit" class="btn-electric px-6 py-3 text-sm shrink-0 flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-plus text-base"></i>
+                                <span>إضافة مشارك</span>
+                            </button>
+                        </form>
+
+                        <div id="persons-list" class="flex flex-wrap gap-2 pt-1 max-h-44 overflow-y-auto no-scrollbar"></div>
+                    </section>
+
+                    <!-- Expense Form -->
+                    <section class="cake-card p-5 sm:p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between border-b border-lilac pb-3.5">
+                            <div class="flex flex-col gap-0.5">
+                                <span class="eyebrow-label text-[11px]">الخطوة الثانية</span>
+                                <h2 id="expense-form-title" class="text-lg font-bold text-obsidian flex items-center gap-2">تسجيل مصروف جديد</h2>
+                            </div>
+                            <button id="cancel-edit-expense-btn" class="hidden text-xs text-destructive font-semibold hover:underline bg-rose-50 px-3.5 py-1 rounded-pill">
+                                إلغاء التعديل
+                            </button>
+                        </div>
+
+                        <form id="add-expense-form" class="flex flex-col gap-4">
+                            <input type="hidden" id="editing-expense-id" value="" />
+
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                                <div class="md:col-span-5 flex flex-col gap-1.5">
+                                    <label class="text-xs font-medium text-slateHelper">بيان الصرف</label>
+                                    <input type="text" id="expense-title-input" placeholder="مثال: العشاء، القهوة..." class="cake-input w-full text-sm font-medium px-4 py-3" required />
+                                </div>
+
+                                <div class="md:col-span-4 flex flex-col gap-1.5">
+                                    <label class="text-xs font-medium text-slateHelper">من قام بالدفع؟</label>
+                                    <div class="relative">
+                                        <select id="expense-payer-select" class="cake-input w-full text-sm font-semibold px-4 py-3 appearance-none cursor-pointer" required>
+                                            <option value="">اختر الدافع...</option>
+                                        </select>
+                                        <i class="ph ph-caret-down absolute left-3.5 top-1/2 -translate-y-1/2 text-slateHelper pointer-events-none"></i>
+                                    </div>
+                                </div>
+
+                                <div class="md:col-span-3 flex flex-col gap-1.5">
+                                    <label class="text-xs font-medium text-slateHelper">المبلغ (ر.س)</label>
+                                    <input type="number" id="expense-amount-input" placeholder="0.00" step="any" min="0.01" class="cake-input w-full text-sm font-bold px-3 py-3 text-center tabular-nums" required />
+                                </div>
+                            </div>
+
+                            <div class="cake-card-lilac p-4 flex flex-col gap-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-obsidian">المشاركون المتحملون لهذا المصروف:</span>
+                                    <button type="button" id="select-all-participants-btn" class="text-xs font-semibold text-electric hover:underline">تحديد الجميع</button>
+                                </div>
+                                <div id="expense-participants-checkboxes" class="flex flex-wrap gap-2 max-h-32 overflow-y-auto pt-1 no-scrollbar"></div>
+                            </div>
+
+                            <button type="submit" id="submit-expense-btn" class="btn-electric w-full py-3.5 text-sm sm:text-base flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-plus-circle text-lg"></i>
+                                <span id="submit-expense-btn-text">إضافة المصروف للقطة</span>
+                            </button>
+                        </form>
+                    </section>
+
+                    <!-- Expenses List -->
+                    <section class="flex flex-col gap-3">
+                        <div class="flex items-center justify-between px-1">
+                            <span class="eyebrow-label">سجل المصاريف التفصيلي</span>
+                            <span class="text-xs text-slateHelper font-medium">تُقسم تلقائياً على المتحملين</span>
+                        </div>
+                        <div id="expenses-list" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+                    </section>
+
+                    <!-- Settlement Settings -->
+                    <section class="cake-card p-5 sm:p-6 flex flex-col gap-5">
+                        <div class="flex items-center justify-between border-b border-lilac pb-4">
+                            <div class="flex flex-col gap-0.5">
+                                <span class="eyebrow-label text-[11px]">إعدادات الدفع</span>
+                                <h3 class="text-lg font-bold text-obsidian">خيارات التسوية والتحويل</h3>
+                                <p class="text-xs font-normal text-slateHelper mt-0.5">تحديد آلية تجميع المبالغ وبيانات الحسابات البنكية</p>
+                            </div>
+                            <div class="w-10 h-10 rounded-full bg-lilac text-electric flex items-center justify-center shrink-0">
+                                <i class="ph-fill ph-bank text-xl"></i>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-5">
+                            <div class="flex flex-col gap-2">
+                                <label class="text-xs font-bold text-obsidian">طريقة التسوية المالية</label>
+                                <div class="relative">
+                                    <select id="settlement-mode-select" class="cake-input w-full text-xs sm:text-sm font-semibold px-4 py-3 appearance-none cursor-pointer">
+                                        <option value="direct">مباشرة بين المشاركين (أقل عدد تحويلات ذكية)</option>
+                                        <option value="leader">تجميع مركزي عن طريق مدير الرحلة</option>
+                                    </select>
+                                    <i class="ph ph-caret-down absolute left-4 top-1/2 -translate-y-1/2 text-slateHelper pointer-events-none text-base"></i>
+                                </div>
+                            </div>
+
+                            <div id="leader-config-section" class="flex flex-col gap-5 hidden">
+                                <div class="flex flex-col gap-3">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs font-bold text-obsidian">
+                                            الحساب البنكي المعتمد <span class="text-[11px] font-normal text-slateHelper">(للتحويل المباشر)</span>
+                                        </span>
+                                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-powder/30 text-obsidian">حساب رئيسي</span>
+                                    </div>
+
+                                    <div class="cake-card-lilac p-4 flex flex-col gap-3.5">
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-xs font-semibold text-obsidian">مدير الرحلة (المستلم)</label>
+                                                <div class="relative flex items-center">
+                                                    <select id="trip-leader-select" class="cake-input bg-paper w-full text-xs font-semibold pl-8 pr-9 py-2.5 appearance-none cursor-pointer">
+                                                        <option value="">اختر مدير الرحلة...</option>
+                                                    </select>
+                                                    <i class="ph ph-user text-electric absolute right-3 text-base pointer-events-none"></i>
+                                                    <i class="ph ph-caret-down text-slateHelper absolute left-3 text-sm pointer-events-none"></i>
+                                                </div>
+                                            </div>
+
+                                            <div class="flex flex-col gap-1.5">
+                                                <label class="text-xs font-semibold text-obsidian">البنك (اختياري)</label>
+                                                <div class="relative flex items-center">
+                                                    <select id="leader-bank-select" class="cake-input bg-paper w-full text-xs font-semibold pl-8 pr-3 py-2.5 appearance-none cursor-pointer">
+                                                        <option value="مصرف الراجحي">مصرف الراجحي</option>
+                                                        <option value="البنك الأهلي السعودي">البنك الأهلي السعودي</option>
+                                                        <option value="بنك الإنماء">بنك الإنماء</option>
+                                                        <option value="بنك الرياض">بنك الرياض</option>
+                                                        <option value="بنك البلاد">بنك البلاد</option>
+                                                        <option value="البنك السعودي الأول (SAB)">البنك السعودي الأول (SAB)</option>
+                                                        <option value="آخر">بنك آخر...</option>
+                                                    </select>
+                                                    <i class="ph ph-caret-down text-slateHelper absolute left-3 text-sm pointer-events-none"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-col gap-1.5">
+                                            <label class="text-xs font-semibold text-obsidian">رقم الحساب / الآيبان (IBAN)</label>
+                                            <input type="text" id="leader-iban-input" placeholder="SA5880000421608010123456" class="cake-input bg-paper text-xs font-mono font-semibold px-4 py-2.5 tracking-wider text-right" />
+                                        </div>
+                                    </div>
+
+                                    <div id="additional-banks-container" class="flex flex-col gap-3"></div>
+
+                                    <button type="button" id="add-extra-bank-btn" class="btn-outline-electric w-full py-2.5 px-4 text-xs flex items-center justify-center gap-1.5">
+                                        <i class="ph-bold ph-plus text-sm"></i>
+                                        <span>إضافة بنك إضافي / آيبان آخر</span>
+                                    </button>
+                                </div>
+
+                                <div class="border-t border-lilac pt-4 flex flex-col gap-3">
+                                    <div>
+                                        <h4 class="text-xs font-bold text-obsidian">المحافظ الرقمية والتحويل السريع</h4>
+                                        <p class="text-[11px] text-slateHelper mt-0.5">فعّل المحافظ المتاحة لدى المستلم لتظهر في رسالة الملخص</p>
+                                    </div>
+
+                                    <div class="grid grid-cols-2 gap-3 mt-1">
+                                        <div id="stc-toggle-card" class="cursor-pointer border border-periwinkle bg-bone hover:border-electric transition-all p-3.5 rounded-card flex flex-col items-center justify-center gap-2 relative">
+                                            <div class="w-11 h-11 rounded-full bg-[#4f008c]/10 text-[#4f008c] flex items-center justify-center font-black text-sm tracking-tighter">stc</div>
+                                            <span class="text-xs font-bold text-obsidian">stcbank</span>
+                                            <div id="stc-active-indicator" class="w-2.5 h-2.5 rounded-full bg-electric absolute top-3 right-3 hidden"></div>
+                                        </div>
+
+                                        <div id="barq-toggle-card" class="cursor-pointer border border-periwinkle bg-bone hover:border-electric transition-all p-3.5 rounded-card flex flex-col items-center justify-center gap-2 relative">
+                                            <div class="w-11 h-11 rounded-full bg-amber-500/15 text-amber-600 flex items-center justify-center text-xl">
+                                                <i class="ph-fill ph-lightning"></i>
+                                            </div>
+                                            <span class="text-xs font-bold text-obsidian">برق (barq)</span>
+                                            <div id="barq-active-indicator" class="w-2.5 h-2.5 rounded-full bg-electric absolute top-3 right-3 hidden"></div>
+                                        </div>
+                                    </div>
+
+                                    <div id="wallet-config-panel" class="cake-card-lilac p-4 flex flex-col gap-3 mt-1 hidden">
+                                        <span class="text-xs font-bold text-obsidian">طريقة عرض رقم المحفظة في الملخص:</span>
+
+                                        <div class="flex flex-col gap-2.5">
+                                            <label class="flex items-start gap-3 p-3 rounded-sm-card border border-periwinkle bg-paper cursor-pointer hover:border-electric transition-colors">
+                                                <input type="radio" name="wallet-display-mode" value="name" id="wallet-mode-name" class="mt-1 accent-[#4823ff]" checked>
+                                                <div class="flex flex-col flex-1">
+                                                    <div class="flex items-center justify-between">
+                                                        <span class="text-xs font-bold text-obsidian">العرض بالاسم (على نفس رقم المستلم)</span>
+                                                        <span class="text-[10px] font-semibold text-electric bg-lilac px-2 py-0.5 rounded-full">موصى به</span>
+                                                    </div>
+                                                    <span class="text-[11px] text-slateHelper mt-0.5">يظهر كـ: متاح برق وSTC Bank على نفس رقم (الاسم).</span>
+                                                </div>
+                                            </label>
+
+                                            <label class="flex items-start gap-3 p-3 rounded-sm-card border border-periwinkle bg-paper cursor-pointer hover:border-electric transition-colors">
+                                                <input type="radio" name="wallet-display-mode" value="phone" id="wallet-mode-phone" class="mt-1 accent-[#4823ff]">
+                                                <div class="flex flex-col flex-1 gap-2">
+                                                    <div class="flex items-center justify-between">
+                                                        <span class="text-xs font-bold text-obsidian">العرض برقم الجوال مباشرة</span>
+                                                    </div>
+                                                    <input type="text" id="wallet-phone-input" placeholder="مثال: 0500000000" class="cake-input w-full text-xs font-semibold px-3 py-2 text-right font-mono" />
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- LEFT COLUMN -->
+                <aside class="lg:col-span-5 sticky-aside flex flex-col gap-6">
+                    <section class="cake-card-midnight p-5 sm:p-6 flex flex-col gap-6" id="final-settlement-section">
+                        <div class="flex items-center justify-between border-b border-carbon pb-4">
+                            <div class="flex flex-col gap-1">
+                                <span class="text-[11px] font-bold tracking-wider uppercase text-iris flex items-center gap-1.5">
+                                    <i class="ph-fill ph-chart-pie-slice"></i>
+                                    لوحة التسوية الحية
+                                </span>
+                                <h3 class="text-xl font-bold text-white">الحساب النهائي والتحويلات</h3>
+                            </div>
+                            <span id="settlement-status-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-chartreuse text-obsidian">متوازن</span>
+                        </div>
+
+                        <div id="math-mismatch-warning" class="hidden p-3.5 rounded-sm-card bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+                            <i class="ph ph-warning-circle text-lg"></i>
+                            <span>تنبيه: تم اكتشاف عدم تطابق في الإجماليات المالية، يرجى مراجعة إدخال المبالغ.</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3.5">
+                            <div class="bg-white/5 border border-white/10 p-4 rounded-sm-card flex flex-col gap-1">
+                                <span class="text-xs font-medium text-lavenderGray">إجمالي المصاريف</span>
+                                <span id="total-amount" class="text-xl sm:text-2xl xl:text-3xl font-bold text-chartreuse tabular-nums tracking-tight">0.00 <span class="text-xs font-normal text-lavenderGray">ر.س</span></span>
+                            </div>
+                            <div class="bg-white/5 border border-white/10 p-4 rounded-sm-card flex flex-col gap-1">
+                                <span class="text-xs font-medium text-lavenderGray">متوسط الفرد</span>
+                                <span id="per-person-amount" class="text-xl sm:text-2xl xl:text-3xl font-bold text-white tabular-nums tracking-tight">0.00 <span class="text-xs font-normal text-lavenderGray">ر.س</span></span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-lavenderGray">موقف المشاركين المالي</h4>
+                                <span class="text-[11px] text-lavenderGray">المدفوع مقابل المستحق</span>
+                            </div>
+                            <div id="balances-list" class="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto no-scrollbar"></div>
+                        </div>
+
+                        <div class="flex flex-col gap-3 pt-3 border-t border-carbon" id="settlements-container-box">
+                            <div class="flex items-center justify-between">
+                                <h4 id="settlement-box-title" class="text-xs font-bold uppercase tracking-wider text-chartreuse">خطة تحويلات التسوية الذكية</h4>
+                                <span id="transfers-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-iris/20 text-iris tabular-nums">0 تحويلات</span>
+                            </div>
+                            <div id="settlements-list" class="flex flex-col gap-2.5"></div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col gap-3">
+                            <button id="copy-summary-btn" class="btn-electric w-full py-3.5 px-5 text-sm sm:text-base flex items-center justify-center gap-2">
+                                <i class="ph-fill ph-whatsapp-logo text-xl text-chartreuse"></i>
+                                <span>نسخ الملخص للواتساب</span>
+                            </button>
+                            <button id="export-pdf-btn" class="bg-white/10 hover:bg-white/15 text-white border border-white/20 rounded-pill w-full py-3.5 px-5 text-sm sm:text-base font-semibold transition-all active:scale-95 flex items-center justify-center gap-2">
+                                <i class="ph-fill ph-file-pdf text-xl text-powder"></i>
+                                <span>تصدير كملف PDF</span>
+                            </button>
+                        </div>
+                    </section>
+                </aside>
+
+            </div>
+
+            <footer class="w-full px-6 py-8 text-center border-t border-lilac mt-8">
+                <p class="text-xs font-medium text-slateHelper flex items-center justify-center gap-1.5">
+                    <span>صُنع في الأحساء</span>
+                    <span class="text-electric">•</span>
+                    <span>حاسبة القطة الذكية</span>
+                </p>
+            </footer>
+
+        </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-obsidian text-white border border-iris px-5 py-3 rounded-pill text-sm font-semibold opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-chartreuse"></span>
+        <span id="toast-text">تم النسخ بنجاح!</span>
+    </div>
+
+    <div id="confirm-modal" class="fixed inset-0 bg-obsidian/60 backdrop-blur-xs hidden z-50 flex items-center justify-center p-4">
+        <div class="cake-card p-6 max-w-sm w-full flex flex-col gap-4">
+            <div class="flex items-center gap-3 text-destructive">
+                <div class="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center">
+                    <i class="ph-fill ph-warning text-xl"></i>
+                </div>
+                <h3 class="font-bold text-base text-obsidian">تأكيد الإجراء</h3>
+            </div>
+            <p id="confirm-modal-msg" class="text-sm font-normal text-slateHelper leading-relaxed">هل أنت متأكد من رغبتك في حذف هذا المصروف؟</p>
+            <div class="flex items-center gap-2.5 pt-2">
+                <button id="confirm-modal-yes" class="flex-1 py-2.5 bg-destructive text-white rounded-pill text-xs font-semibold hover:opacity-90 transition-all">نعم، احذف</button>
+                <button id="confirm-modal-no" class="btn-outline-electric flex-1 py-2.5 text-xs">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'qatta_calculator_app_data_v9';
+
+        const AVATAR_COLORS = [
+            'bg-[#4823ff] text-white',
+            'bg-[#6d67fb] text-white',
+            'bg-[#0284c7] text-white',
+            'bg-[#059669] text-white',
+            'bg-[#d97706] text-white',
+            'bg-[#db2777] text-white'
+        ];
+
+        function getAvatarStyle(name) {
+            let hash = 0;
+            for (let i = 0; i < name.length; i++) {
+                hash = name.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length];
+        }
+
+        function getInitials(name) {
+            const parts = name.trim().split(/\s+/);
+            if (parts.length >= 2) {
+                return (parts[0][0] + parts[1][0]).toUpperCase();
+            }
+            return name.trim().slice(0, 2).toUpperCase();
+        }
+
+        let appState = {
+            tripName: 'قطة الطلعة',
+            leader: '',
+            leaderBank: 'مصرف الراجحي',
+            leaderIban: '',
+            additionalBanks: [],
+            settlementMode: 'direct',
+            stcActive: false,
+            barqActive: false,
+            walletDisplayMode: 'name',
+            walletPhone: '',
+            persons: [],
+            expenses: []
+        };
+
+        let currentEditingExpenseId = null;
+
+        const tripNameInput = document.getElementById('trip-name');
+        const personsCountEl = document.getElementById('persons-count');
+        const personsListEl = document.getElementById('persons-list');
+        const addPersonForm = document.getElementById('add-person-form');
+        const personNameInput = document.getElementById('person-name-input');
+
+        const addExpenseForm = document.getElementById('add-expense-form');
+        const expenseFormTitle = document.getElementById('expense-form-title');
+        const editingExpenseIdInput = document.getElementById('editing-expense-id');
+        const cancelEditExpenseBtn = document.getElementById('cancel-edit-expense-btn');
+        const submitExpenseBtnText = document.getElementById('submit-expense-btn-text');
+        const expenseTitleInput = document.getElementById('expense-title-input');
+        const expensePayerSelect = document.getElementById('expense-payer-select');
+        const expenseAmountInput = document.getElementById('expense-amount-input');
+        const expenseParticipantsCheckboxes = document.getElementById('expense-participants-checkboxes');
+        const selectAllParticipantsBtn = document.getElementById('select-all-participants-btn');
+        const expensesListEl = document.getElementById('expenses-list');
+
+        const tripLeaderSelect = document.getElementById('trip-leader-select');
+        const settlementModeSelect = document.getElementById('settlement-mode-select');
+        const leaderConfigSection = document.getElementById('leader-config-section');
+        const leaderBankSelect = document.getElementById('leader-bank-select');
+        const leaderIbanInput = document.getElementById('leader-iban-input');
+        const addExtraBankBtn = document.getElementById('add-extra-bank-btn');
+        const additionalBanksContainer = document.getElementById('additional-banks-container');
+
+        const stcToggleCard = document.getElementById('stc-toggle-card');
+        const stcActiveIndicator = document.getElementById('stc-active-indicator');
+        const barqToggleCard = document.getElementById('barq-toggle-card');
+        const barqActiveIndicator = document.getElementById('barq-active-indicator');
+        const walletConfigPanel = document.getElementById('wallet-config-panel');
+        const walletModeNameRadio = document.getElementById('wallet-mode-name');
+        const walletModePhoneRadio = document.getElementById('wallet-mode-phone');
+        const walletPhoneInput = document.getElementById('wallet-phone-input');
+
+        const mathMismatchWarning = document.getElementById('math-mismatch-warning');
+        const totalAmountEl = document.getElementById('total-amount');
+        const perPersonAmountEl = document.getElementById('per-person-amount');
+        const balancesListEl = document.getElementById('balances-list');
+        const settlementsListEl = document.getElementById('settlements-list');
+        const settlementBoxTitle = document.getElementById('settlement-box-title');
+        const settlementStatusBadge = document.getElementById('settlement-status-badge');
+        const transfersCountBadge = document.getElementById('transfers-count-badge');
+
+        const copySummaryBtn = document.getElementById('copy-summary-btn');
+        const exportPdfBtn = document.getElementById('export-pdf-btn');
+        const resetAppBtn = document.getElementById('reset-app-btn');
+        const toastEl = document.getElementById('toast');
+
+        const confirmModal = document.getElementById('confirm-modal');
+        const confirmModalMsg = document.getElementById('confirm-modal-msg');
+        const confirmModalYes = document.getElementById('confirm-modal-yes');
+        const confirmModalNo = document.getElementById('confirm-modal-no');
+
+        function saveToStorage() {
+            try {
+                const data = JSON.stringify(appState);
+                localStorage.setItem(STORAGE_KEY, data);
+                document.cookie = STORAGE_KEY + '=' + encodeURIComponent(data) + '; max-age=31536000; path=/';
+            } catch (e) { console.error('Save failed:', e); }
+        }
+
+        function loadFromStorage() {
+            try {
+                let saved = localStorage.getItem(STORAGE_KEY);
+                if (!saved) {
+                    const match = document.cookie.match(new RegExp('(?:^|; )' + STORAGE_KEY + '=([^;]*)'));
+                    if (match) saved = decodeURIComponent(match[1]);
+                }
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && Array.isArray(parsed.persons)) {
+                        appState = Object.assign({
+                            tripName: 'قطة الطلعة', leader: '', leaderBank: 'مصرف الراجحي',
+                            leaderIban: '', additionalBanks: [], settlementMode: 'direct',
+                            stcActive: false, barqActive: false, walletDisplayMode: 'name',
+                            walletPhone: '', persons: [], expenses: []
+                        }, parsed);
+
+                        appState.expenses.forEach(exp => {
+                            if (!exp.targetPersons || !Array.isArray(exp.targetPersons) || exp.targetPersons.length === 0) {
+                                exp.targetPersons = [...appState.persons];
+                            } else {
+                                exp.targetPersons = exp.targetPersons.filter(p => appState.persons.includes(p));
+                                if (exp.targetPersons.length === 0) exp.targetPersons = [...appState.persons];
+                            }
+                        });
+                    }
+                }
+            } catch (e) { console.error('Load failed:', e); }
+        }
+        loadFromStorage();
+
+        function showConfirm(message, onYes) {
+            confirmModalMsg.textContent = message;
+            confirmModal.classList.remove('hidden');
+
+            const handleYes = () => {
+                confirmModal.classList.add('hidden');
+                cleanup();
+                onYes();
+            };
+            const handleNo = () => {
+                confirmModal.classList.add('hidden');
+                cleanup();
+            };
+            const cleanup = () => {
+                confirmModalYes.removeEventListener('click', handleYes);
+                confirmModalNo.removeEventListener('click', handleNo);
+            };
+
+            confirmModalYes.addEventListener('click', handleYes);
+            confirmModalNo.addEventListener('click', handleNo);
+        }
+
+        function updateSelectDropdowns() {
+            const curPayer = expensePayerSelect.value;
+            expensePayerSelect.innerHTML = '<option value="">اختر الدافع...</option>';
+            appState.persons.forEach(function(person) {
+                const opt = document.createElement('option');
+                opt.value = person;
+                opt.textContent = person;
+                expensePayerSelect.appendChild(opt);
+            });
+            if (appState.persons.includes(curPayer)) expensePayerSelect.value = curPayer;
+
+            const curLeader = appState.leader;
+            tripLeaderSelect.innerHTML = '<option value="">اختر مدير الرحلة...</option>';
+            appState.persons.forEach(function(person) {
+                const opt = document.createElement('option');
+                opt.value = person;
+                opt.textContent = person;
+                tripLeaderSelect.appendChild(opt);
+            });
+            if (appState.persons.includes(curLeader)) {
+                tripLeaderSelect.value = curLeader;
+            } else if (appState.persons.length > 0) {
+                appState.leader = appState.persons[0];
+                tripLeaderSelect.value = appState.persons[0];
+            }
+        }
+
+        function renderExpenseParticipantCheckboxes(selectedList = null) {
+            expenseParticipantsCheckboxes.innerHTML = '';
+            if (appState.persons.length === 0) {
+                expenseParticipantsCheckboxes.innerHTML = '<span class="text-xs text-slateHelper">أضف مشاركين في الخطوة الأولى أولاً</span>';
+                return;
+            }
+            const activeSet = new Set(selectedList && selectedList.length > 0 ? selectedList : appState.persons);
+
+            appState.persons.forEach(person => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 bg-paper border border-periwinkle px-3 py-1.5 rounded-full cursor-pointer text-xs font-semibold text-obsidian hover:border-electric transition-colors';
+
+                const chk = document.createElement('input');
+                chk.type = 'checkbox';
+                chk.value = person;
+                chk.checked = activeSet.has(person);
+                chk.className = 'accent-[#4823ff] rounded';
+
+                label.appendChild(chk);
+                label.appendChild(document.createTextNode(person));
+                expenseParticipantsCheckboxes.appendChild(label);
+            });
+        }
+
+        function getSelectedExpenseParticipants() {
+            const checkboxes = expenseParticipantsCheckboxes.querySelectorAll('input[type="checkbox"]:checked');
+            const selected = Array.from(checkboxes).map(c => c.value);
+            return selected.length > 0 ? selected : [...appState.persons];
+        }
+
+        selectAllParticipantsBtn.addEventListener('click', () => {
+            const checkboxes = expenseParticipantsCheckboxes.querySelectorAll('input[type="checkbox"]');
+            checkboxes.forEach(c => c.checked = true);
+        });
+
+        function formatCurrency(val) {
+            return (Math.round((val + Number.EPSILON) * 100) / 100).toFixed(2) + ' ر.س';
+        }
+
+        function calculateSettlements() {
+            const totalExpenses = appState.expenses.reduce((sum, item) => sum + Number(item.amount), 0);
+            const count = appState.persons.length;
+            const perPerson = count > 0 ? (totalExpenses / count) : 0;
+
+            const paidTotals = {};
+            const owedTotals = {};
+            appState.persons.forEach(p => { paidTotals[p] = 0; owedTotals[p] = 0; });
+
+            appState.expenses.forEach(exp => {
+                const amt = Number(exp.amount) || 0;
+                if (paidTotals[exp.payer] !== undefined) paidTotals[exp.payer] += amt;
+
+                const targets = (exp.targetPersons && exp.targetPersons.length > 0)
+                    ? exp.targetPersons.filter(p => appState.persons.includes(p))
+                    : [...appState.persons];
+
+                if (targets.length > 0) {
+                    const share = amt / targets.length;
+                    targets.forEach(p => {
+                        if (owedTotals[p] !== undefined) owedTotals[p] += share;
+                    });
+                }
+            });
+
+            const balances = {};
+            let netSumCheck = 0;
+
+            appState.persons.forEach(p => {
+                const paid = paidTotals[p] || 0;
+                const owed = owedTotals[p] || 0;
+                const netRaw = paid - owed;
+                const netRounded = Math.round((netRaw + Number.EPSILON) * 100) / 100;
+                netSumCheck += netRounded;
+
+                balances[p] = {
+                    paid: Math.round((paid + Number.EPSILON) * 100) / 100,
+                    owed: Math.round((owed + Number.EPSILON) * 100) / 100,
+                    net: netRounded,
+                    receivable: netRounded > 0.005 ? netRounded : 0,
+                    payable: netRounded < -0.005 ? Math.abs(netRounded) : 0
+                };
+            });
+
+            const mathMismatch = Math.abs(netSumCheck) > 0.05;
+            let settlements = [];
+
+            if (appState.settlementMode === 'leader' && appState.leader && appState.persons.includes(appState.leader)) {
+                const leaderName = appState.leader;
+                appState.persons.forEach(person => {
+                    if (person === leaderName) return;
+                    const b = balances[person];
+                    if (b.payable > 0.005) {
+                        settlements.push({ from: person, to: leaderName, amount: b.payable });
+                    } else if (b.receivable > 0.005) {
+                        settlements.push({ from: leaderName, to: person, amount: b.receivable });
+                    }
+                });
+            } else {
+                let debtors = [];
+                let creditors = [];
+                appState.persons.forEach(person => {
+                    const net = balances[person].net;
+                    if (net < -0.005) debtors.push({ name: person, amount: Math.abs(net) });
+                    else if (net > 0.005) creditors.push({ name: person, amount: net });
+                });
+
+                debtors.sort((a, b) => b.amount - a.amount);
+                creditors.sort((a, b) => b.amount - a.amount);
+
+                let i = 0, j = 0;
+                while (i < debtors.length && j < creditors.length) {
+                    const debtor = debtors[i];
+                    const creditor = creditors[j];
+                    const minVal = Math.min(debtor.amount, creditor.amount);
+                    if (minVal > 0.005) {
+                        const roundedAmount = Math.round((minVal + Number.EPSILON) * 100) / 100;
+                        settlements.push({ from: debtor.name, to: creditor.name, amount: roundedAmount });
+                    }
+                    debtor.amount = Math.round(((debtor.amount - minVal) + Number.EPSILON) * 100) / 100;
+                    creditor.amount = Math.round(((creditor.amount - minVal) + Number.EPSILON) * 100) / 100;
+                    if (debtor.amount <= 0.005) i++;
+                    if (creditor.amount <= 0.005) j++;
+                }
+            }
+
+            return { totalExpenses, perPerson, paidTotals, owedTotals, balances, settlements, mathMismatch };
+        }
+
+        window.startEditExpense = function(id) {
+            const exp = appState.expenses.find(e => e.id === id);
+            if (!exp) return;
+
+            currentEditingExpenseId = id;
+            editingExpenseIdInput.value = id;
+            expenseTitleInput.value = exp.title;
+            expensePayerSelect.value = exp.payer;
+            expenseAmountInput.value = exp.amount;
+
+            expenseFormTitle.innerHTML = '<span class="text-electric">تعديل المصروف الحالي</span>';
+            submitExpenseBtnText.textContent = 'حفظ التعديلات';
+            cancelEditExpenseBtn.classList.remove('hidden');
+
+            renderExpenseParticipantCheckboxes(exp.targetPersons);
+            addExpenseForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        function resetExpenseForm() {
+            currentEditingExpenseId = null;
+            editingExpenseIdInput.value = '';
+            expenseTitleInput.value = '';
+            expenseAmountInput.value = '';
+            expenseFormTitle.textContent = 'تسجيل مصروف جديد';
+            submitExpenseBtnText.textContent = 'إضافة المصروف للقطة';
+            cancelEditExpenseBtn.classList.add('hidden');
+            renderExpenseParticipantCheckboxes();
+        }
+
+        cancelEditExpenseBtn.addEventListener('click', resetExpenseForm);
+
+        function renderUI() {
+            tripNameInput.value = appState.tripName || '';
+            settlementModeSelect.value = appState.settlementMode || 'direct';
+            leaderBankSelect.value = appState.leaderBank || 'مصرف الراجحي';
+            leaderIbanInput.value = appState.leaderIban || '';
+            personsCountEl.textContent = appState.persons.length;
+
+            if (appState.settlementMode === 'leader') {
+                leaderConfigSection.classList.remove('hidden');
+            } else {
+                leaderConfigSection.classList.add('hidden');
+            }
+
+            updateSelectDropdowns();
+            renderExpenseParticipantCheckboxes(currentEditingExpenseId ? undefined : null);
+
+            personsListEl.innerHTML = '';
+            if (appState.persons.length === 0) {
+                personsListEl.innerHTML = '<span class="text-xs text-slateHelper py-1">لا يوجد مشاركون بعد — أضف أسماء الشباب للبدء</span>';
+            } else {
+                appState.persons.forEach(function(person) {
+                    const isLeader = person === appState.leader && appState.settlementMode === 'leader';
+                    const pill = document.createElement('div');
+                    pill.className = 'flex items-center gap-2 bg-lilac border border-periwinkle text-obsidian text-xs font-semibold pl-2.5 pr-1.5 py-1.5 rounded-full';
+
+                    const avatar = document.createElement('span');
+                    avatar.className = `w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-bold ${getAvatarStyle(person)}`;
+                    avatar.textContent = getInitials(person);
+
+                    const nameSpan = document.createElement('span');
+                    nameSpan.textContent = person + (isLeader ? ' (المدير)' : '');
+
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'text-slateHelper hover:text-destructive transition-colors focus:outline-none p-0.5 rounded-full';
+                    delBtn.innerHTML = '<i class="ph-bold ph-x text-xs"></i>';
+                    delBtn.onclick = function() { removePerson(person); };
+
+                    pill.appendChild(avatar);
+                    pill.appendChild(nameSpan);
+                    pill.appendChild(delBtn);
+                    personsListEl.appendChild(pill);
+                });
+            }
+
+            additionalBanksContainer.innerHTML = '';
+            appState.additionalBanks.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'cake-card-lilac p-4 flex flex-col gap-2.5 relative';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-electric">حساب بنكي إضافي #${idx + 1}</span>
+                        <button onclick="removeExtraBank(${idx})" class="text-slateHelper hover:text-destructive text-xs font-semibold flex items-center gap-1">
+                            <i class="ph ph-trash"></i> حذف
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input type="text" placeholder="اسم البنك (مثال: بنك الإنماء)" value="${item.bank || ''}" oninput="updateExtraBank(${idx}, 'bank', this.value)" class="cake-input bg-paper text-xs font-semibold px-3.5 py-2.5" />
+                        <input type="text" placeholder="رقم الحساب / الآيبان" value="${item.iban || ''}" oninput="updateExtraBank(${idx}, 'iban', this.value)" class="cake-input bg-paper text-xs font-mono font-semibold px-3.5 py-2.5 text-right" />
+                    </div>
+                `;
+                additionalBanksContainer.appendChild(div);
+            });
+
+            if (appState.stcActive) {
+                stcToggleCard.classList.add('border-electric', 'bg-lilac');
+                stcToggleCard.classList.remove('border-periwinkle', 'bg-bone');
+                stcActiveIndicator.classList.remove('hidden');
+            } else {
+                stcToggleCard.classList.remove('border-electric', 'bg-lilac');
+                stcToggleCard.classList.add('border-periwinkle', 'bg-bone');
+                stcActiveIndicator.classList.add('hidden');
+            }
+
+            if (appState.barqActive) {
+                barqToggleCard.classList.add('border-electric', 'bg-lilac');
+                barqToggleCard.classList.remove('border-periwinkle', 'bg-bone');
+                barqActiveIndicator.classList.remove('hidden');
+            } else {
+                barqToggleCard.classList.remove('border-electric', 'bg-lilac');
+                barqToggleCard.classList.add('border-periwinkle', 'bg-bone');
+                barqActiveIndicator.classList.add('hidden');
+            }
+
+            if (appState.stcActive || appState.barqActive) {
+                walletConfigPanel.classList.remove('hidden');
+            } else {
+                walletConfigPanel.classList.add('hidden');
+            }
+
+            if (appState.walletDisplayMode === 'phone') walletModePhoneRadio.checked = true;
+            else walletModeNameRadio.checked = true;
+            walletPhoneInput.value = appState.walletPhone || '';
+
+            expensesListEl.innerHTML = '';
+            if (appState.expenses.length === 0) {
+                expensesListEl.innerHTML = '<div class="md:col-span-2 cake-card p-6 text-center text-sm font-normal text-slateHelper">لم يتم تسجيل أي مصاريف حتى الآن. أضف أول فاتورة من الأعلى.</div>';
+            } else {
+                appState.expenses.forEach(function(exp) {
+                    const targets = (exp.targetPersons && exp.targetPersons.length > 0) ? exp.targetPersons : appState.persons;
+                    const isAll = targets.length === appState.persons.length;
+                    const targetStr = isAll ? 'الجميع' : targets.join('، ');
+
+                    const card = document.createElement('div');
+                    card.className = 'cake-card p-4 flex flex-col justify-between gap-3';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <div class="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${getAvatarStyle(exp.payer)}">
+                                    ${getInitials(exp.payer)}
+                                </div>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="text-sm sm:text-base font-semibold text-obsidian truncate">${exp.title}</span>
+                                    <span class="text-xs text-slateHelper font-normal truncate">دفعها: <strong class="text-obsidian font-semibold">${exp.payer}</strong></span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="startEditExpense(${exp.id})" title="تعديل المصروف" class="p-1.5 rounded-full text-slateHelper hover:text-electric hover:bg-lilac transition-colors">
+                                    <i class="ph ph-pencil-simple text-base"></i>
+                                </button>
+                                <button onclick="promptRemoveExpense(${exp.id})" title="حذف المصروف" class="p-1.5 rounded-full text-slateHelper hover:text-destructive hover:bg-rose-50 transition-colors">
+                                    <i class="ph ph-trash text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slateHelper border-t border-lilac pt-2.5 gap-2">
+                            <span class="flex items-center gap-1.5 truncate">
+                                <i class="ph ph-users text-electric shrink-0"></i>
+                                <span class="truncate" title="${targetStr}"><span class="text-obsidian font-medium">${targetStr}</span></span>
+                            </span>
+                            <span class="text-sm font-bold text-electric tabular-nums shrink-0">${formatCurrency(exp.amount)}</span>
+                        </div>
+                    `;
+                    expensesListEl.appendChild(card);
+                });
+            }
+
+            const calc = calculateSettlements();
+
+            if (calc.mathMismatch) mathMismatchWarning.classList.remove('hidden');
+            else mathMismatchWarning.classList.add('hidden');
+
+            totalAmountEl.innerHTML = `${(Math.round((calc.totalExpenses + Number.EPSILON) * 100) / 100).toFixed(2)} <span class="text-xs font-normal text-lavenderGray">ر.س</span>`;
+            perPersonAmountEl.innerHTML = `${(Math.round((calc.perPerson + Number.EPSILON) * 100) / 100).toFixed(2)} <span class="text-xs font-normal text-lavenderGray">ر.س</span>`;
+
+            const isBalanced = calc.settlements.length === 0 && appState.expenses.length > 0;
+            if (isBalanced) {
+                settlementStatusBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-chartreuse text-obsidian';
+                settlementStatusBadge.textContent = 'متوازن بالكامل';
+            } else {
+                settlementStatusBadge.className = 'text-xs font-semibold px-3 py-1 rounded-full bg-iris/25 text-white border border-iris/40';
+                settlementStatusBadge.textContent = 'بانتظار التسوية';
+            }
+
+            transfersCountBadge.textContent = `${calc.settlements.length} تحويلات`;
+
+            balancesListEl.innerHTML = '';
+            if (appState.persons.length === 0) {
+                balancesListEl.innerHTML = '<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-normal text-lavenderGray">أضف مشاركين لعرض الموقف المالي لكل فرد.</div>';
+            } else {
+                const maxVal = Math.max(...appState.persons.map(p => Math.max(calc.balances[p].paid, calc.balances[p].owed)), 1);
+
+                appState.persons.forEach(function(person) {
+                    const b = calc.balances[person];
+                    let badgeHtml = '';
+
+                    if (b.receivable > 0.005) {
+                        badgeHtml = `<span class="bg-chartreuse text-obsidian font-semibold text-xs px-2.5 py-0.5 rounded-full tabular-nums">له ${formatCurrency(b.receivable)}</span>`;
+                    } else if (b.payable > 0.005) {
+                        badgeHtml = `<span class="bg-powder/20 text-powder border border-powder/30 font-semibold text-xs px-2.5 py-0.5 rounded-full tabular-nums">عليه ${formatCurrency(b.payable)}</span>`;
+                    } else {
+                        badgeHtml = '<span class="bg-white/10 text-lavenderGray text-xs font-medium px-2.5 py-0.5 rounded-full">خالص</span>';
+                    }
+
+                    const isLeader = person === appState.leader && appState.settlementMode === 'leader';
+                    const paidPercent = Math.min(100, Math.round((b.paid / maxVal) * 100));
+
+                    const item = document.createElement('div');
+                    item.className = 'flex flex-col gap-2.5 bg-white/5 border border-white/10 p-3.5 rounded-sm-card';
+                    item.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${getAvatarStyle(person)}">
+                                    ${getInitials(person)}
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-semibold text-white flex items-center gap-1.5">
+                                        ${person}
+                                        ${isLeader ? '<span class="text-[10px] bg-iris text-white px-2 py-0.5 rounded-full">المدير</span>' : ''}
+                                    </span>
+                                    <span class="text-[11px] text-lavenderGray tabular-nums">دفع ${formatCurrency(b.paid)} • نصيبه ${formatCurrency(b.owed)}</span>
+                                </div>
+                            </div>
+                            <div class="text-left shrink-0">${badgeHtml}</div>
+                        </div>
+                        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                            <div class="h-full bg-chartreuse rounded-full transition-all duration-300" style="width: ${paidPercent}%"></div>
+                        </div>
+                    `;
+                    balancesListEl.appendChild(item);
+                });
+            }
+
+            settlementsListEl.innerHTML = '';
+            if (appState.settlementMode === 'leader' && appState.leader) {
+                settlementBoxTitle.textContent = 'تحويلات التسوية لمدير الرحلة';
+                if (calc.settlements.length === 0) {
+                    settlementsListEl.innerHTML = `<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-medium text-lavenderGray">جميع الحسابات متساوية ومسواة بالكامل</div>`;
+                } else {
+                    calc.settlements.forEach(function(st) {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between bg-white/5 border border-white/10 p-3.5 rounded-sm-card text-xs';
+                        row.innerHTML = `
+                            <div class="flex items-center gap-2 font-semibold text-white">
+                                <span class="text-powder">${st.from}</span>
+                                <i class="ph-bold ph-arrow-left text-lavenderGray"></i>
+                                <span class="text-chartreuse">${st.to}</span>
+                            </div>
+                            <span class="font-bold text-white text-sm tabular-nums">${formatCurrency(st.amount)}</span>
+                        `;
+                        settlementsListEl.appendChild(row);
+                    });
+                }
+            } else {
+                settlementBoxTitle.textContent = 'خطة تحويلات التسوية الذكية';
+                if (appState.persons.length === 0) {
+                    settlementsListEl.innerHTML = `<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-normal text-lavenderGray">أضف المشاركين أولاً لحساب خطة التحويلات.</div>`;
+                } else if (calc.settlements.length === 0) {
+                    settlementsListEl.innerHTML = `<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-medium text-lavenderGray">جميع الحسابات متساوية ومتوازنة بالكامل</div>`;
+                } else {
+                    calc.settlements.forEach(function(st) {
+                        const row = document.createElement('div');
+                        row.className = 'flex items-center justify-between bg-white/5 border border-white/10 p-3.5 rounded-sm-card text-xs';
+                        row.innerHTML = `
+                            <div class="flex items-center gap-2 font-semibold text-white">
+                                <span class="text-powder">${st.from}</span>
+                                <i class="ph-bold ph-arrow-left text-lavenderGray"></i>
+                                <span class="text-chartreuse">${st.to}</span>
+                            </div>
+                            <span class="font-bold text-white text-sm tabular-nums">${formatCurrency(st.amount)}</span>
+                        `;
+                        settlementsListEl.appendChild(row);
+                    });
+                }
+            }
+
+            saveToStorage();
+        }
+
+        function generateWhatsAppSummary() {
+            const calc = calculateSettlements();
+            const hasLeader = appState.settlementMode === 'leader' && appState.leader;
+
+            let lines = [];
+            lines.push(`📊 ${appState.tripName || 'ملخص قَطّة الطلعة'}`);
+            lines.push(`━━━━━━━━━━━━━━━━━━`);
+            lines.push(`👥 عدد المشاركين: ${appState.persons.length} أشخاص`);
+            lines.push(`💰 إجمالي المصاريف: ${formatCurrency(calc.totalExpenses)}`);
+            lines.push(`💵 متوسط الفرد: ${formatCurrency(calc.perPerson)}`);
+            lines.push(`━━━━━━━━━━━━━━━━━━`);
+
+            lines.push(`🧾 سجل المصاريف التفصيلي`);
+            if (appState.expenses.length === 0) {
+                lines.push(`- لا توجد مصاريف مسجلة`);
+            } else {
+                appState.expenses.forEach(exp => {
+                    const targets = (exp.targetPersons && exp.targetPersons.length > 0) ? exp.targetPersons : appState.persons;
+                    const isAll = targets.length === appState.persons.length;
+                    const targetStr = isAll ? 'الجميع' : targets.join('، ');
+                    lines.push(`- ${exp.title}: ${formatCurrency(exp.amount)} (دفعها ${exp.payer}) [المتحملون: ${targetStr}]`);
+                });
+            }
+            lines.push(`━━━━━━━━━━━━━━━━━━`);
+
+            lines.push(`💳 الحساب النهائي للمشاركين`);
+            appState.persons.forEach(person => {
+                const b = calc.balances[person];
+                lines.push(`👤 ${person}`);
+                lines.push(`  • دفع: ${formatCurrency(b.paid)} | نصيبه المطلوب: ${formatCurrency(b.owed)}`);
+                if (b.receivable > 0.005) lines.push(`  • المستحق له: ${formatCurrency(b.receivable)}`);
+                else if (b.payable > 0.005) lines.push(`  • المتبقي عليه: ${formatCurrency(b.payable)}`);
+                else lines.push(`  • صافي الحساب: 0.00 ر.س`);
+            });
+            lines.push(`━━━━━━━━━━━━━━━━━━`);
+
+            const recipientName = hasLeader ? appState.leader : (appState.persons[0] || 'غير محدد');
+
+            lines.push(`🏦 تفاصيل المستلم والتحويل`);
+            lines.push(`👤 المستلم الرئيسي: ${recipientName}`);
+
+            const hasValidIban = appState.leaderIban && appState.leaderIban.trim().length > 0;
+            if (hasValidIban) {
+                lines.push(`🏦 البنك: ${appState.leaderBank || 'مصرف الراجحي'}`);
+                lines.push(`💳 رقم الآيبان: ${appState.leaderIban}`);
+            }
+
+            if (appState.additionalBanks && appState.additionalBanks.length > 0) {
+                appState.additionalBanks.forEach(b => {
+                    if ((b.iban || '').trim()) {
+                        lines.push(`🏦 ${b.bank || 'بنك إضافي'}: ${b.iban}`);
+                    }
+                });
+            }
+
+            const stcOn = appState.stcActive;
+            const barqOn = appState.barqActive;
+
+            const cleanPhone = (appState.walletPhone || '').trim();
+            const phoneDisplayStr = cleanPhone ? `\u202A${cleanPhone}\u202C` : null;
+            const showPhone = (appState.walletDisplayMode === 'phone' || cleanPhone.length > 0) && phoneDisplayStr;
+
+            if (stcOn && barqOn) {
+                lines.push(showPhone ? `📱 متاح برق وSTC Bank: ${phoneDisplayStr}` : `📱 متاح برق وSTC Bank: على نفس رقم (${recipientName})`);
+            } else if (stcOn) {
+                lines.push(showPhone ? `📱 متاح التحويل على STC Bank: ${phoneDisplayStr}` : `📱 متاح التحويل على STC Bank: على نفس رقم (${recipientName})`);
+            } else if (barqOn) {
+                lines.push(showPhone ? `📱 متاح التحويل على برق: ${phoneDisplayStr}` : `📱 متاح التحويل على برق: على نفس رقم (${recipientName})`);
+            }
+            lines.push(`━━━━━━━━━━━━━━━━━━`);
+
+            lines.push(`💸 التحويلات المطلوبة (المسواة):`);
+            if (calc.settlements.length === 0) {
+                lines.push(`- لا توجد تحويلات مطلوبة، الحسابات متعادلة 🎉`);
+            } else {
+                calc.settlements.forEach(st => {
+                    lines.push(`- ${st.from} يحوّل إلى ${st.to}: ${formatCurrency(st.amount)}`);
+                });
+            }
+
+            return lines.join('\n');
+        }
+
+        tripNameInput.addEventListener('input', function(e) {
+            appState.tripName = e.target.value;
+            saveToStorage();
+        });
+
+        tripLeaderSelect.addEventListener('change', function(e) {
+            appState.leader = e.target.value;
+            renderUI();
+        });
+
+        settlementModeSelect.addEventListener('change', function(e) {
+            appState.settlementMode = e.target.value;
+            renderUI();
+        });
+
+        leaderBankSelect.addEventListener('change', function(e) {
+            appState.leaderBank = e.target.value;
+            saveToStorage();
+        });
+
+        leaderIbanInput.addEventListener('input', function(e) {
+            appState.leaderIban = e.target.value;
+            saveToStorage();
+        });
+
+        addExtraBankBtn.addEventListener('click', function() {
+            appState.additionalBanks.push({ bank: '', iban: '' });
+            renderUI();
+        });
+
+        window.removeExtraBank = function(idx) {
+            appState.additionalBanks.splice(idx, 1);
+            renderUI();
+        };
+
+        window.updateExtraBank = function(idx, field, val) {
+            if (appState.additionalBanks[idx]) {
+                appState.additionalBanks[idx][field] = val;
+                saveToStorage();
+            }
+        };
+
+        stcToggleCard.addEventListener('click', function() {
+            appState.stcActive = !appState.stcActive;
+            renderUI();
+        });
+
+        barqToggleCard.addEventListener('click', function() {
+            appState.barqActive = !appState.barqActive;
+            renderUI();
+        });
+
+        walletModeNameRadio.addEventListener('change', function() {
+            appState.walletDisplayMode = 'name';
+            saveToStorage();
+        });
+
+        walletModePhoneRadio.addEventListener('change', function() {
+            appState.walletDisplayMode = 'phone';
+            saveToStorage();
+        });
+
+        walletPhoneInput.addEventListener('input', function(e) {
+            appState.walletPhone = e.target.value;
+            if (e.target.value.trim().length > 0) {
+                appState.walletDisplayMode = 'phone';
+                walletModePhoneRadio.checked = true;
+            }
+            saveToStorage();
+        });
+
+        addPersonForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = personNameInput.value.trim();
+            if (name && !appState.persons.includes(name)) {
+                appState.persons.push(name);
+                if (!appState.leader) appState.leader = name;
+                appState.expenses.forEach(exp => {
+                    if (exp.targetPersons) exp.targetPersons.push(name);
+                });
+                personNameInput.value = '';
+                renderUI();
+            }
+        });
+
+        window.removePerson = function(name) {
+            showConfirm(`هل أنت متأكد من حذف المشارك (${name})؟ سيتم حذفه وتعديل المصاريف المربوطة به.`, () => {
+                appState.persons = appState.persons.filter(p => p !== name);
+                appState.expenses = appState.expenses.filter(exp => exp.payer !== name);
+                appState.expenses.forEach(exp => {
+                    if (exp.targetPersons) {
+                        exp.targetPersons = exp.targetPersons.filter(p => p !== name);
+                    }
+                });
+                if (appState.leader === name) {
+                    appState.leader = appState.persons.length > 0 ? appState.persons[0] : '';
+                }
+                renderUI();
+            });
+        };
+
+        addExpenseForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const title = expenseTitleInput.value.trim();
+            const payer = expensePayerSelect.value;
+            const amount = parseFloat(expenseAmountInput.value);
+            const selectedTargets = getSelectedExpenseParticipants();
+
+            if (title && payer && !isNaN(amount) && amount > 0) {
+                if (currentEditingExpenseId) {
+                    const idx = appState.expenses.findIndex(e => e.id === currentEditingExpenseId);
+                    if (idx !== -1) {
+                        appState.expenses[idx] = { id: currentEditingExpenseId, title, payer, amount, targetPersons: selectedTargets };
+                    }
+                } else {
+                    appState.expenses.push({ id: Date.now(), title, payer, amount, targetPersons: selectedTargets });
+                }
+                resetExpenseForm();
+                renderUI();
+            }
+        });
+
+        window.promptRemoveExpense = function(id) {
+            showConfirm('هل أنت متأكد من حذف هذا المصروف؟', () => {
+                appState.expenses = appState.expenses.filter(exp => exp.id !== id);
+                if (currentEditingExpenseId === id) resetExpenseForm();
+                renderUI();
+            });
+        };
+
+        resetAppBtn.addEventListener('click', function() {
+            showConfirm('هل أنت متأكد من إعادة ضبط كافة البيانات؟ سيتم مسح المشاركين والمصاريف.', () => {
+                localStorage.removeItem(STORAGE_KEY);
+                appState = {
+                    tripName: 'قطة الطلعة', leader: '', leaderBank: 'مصرف الراجحي',
+                    leaderIban: '', additionalBanks: [], settlementMode: 'direct',
+                    stcActive: false, barqActive: false, walletDisplayMode: 'name',
+                    walletPhone: '', persons: [], expenses: []
+                };
+                resetExpenseForm();
+                renderUI();
+            });
+        });
+
+        copySummaryBtn.addEventListener('click', function() {
+            const summaryText = generateWhatsAppSummary();
+            const textArea = document.createElement('textarea');
+            textArea.value = summaryText;
+            textArea.style.position = 'fixed';
+            textArea.style.opacity = '0';
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) showToast('تم نسخ ملخص القطة للواتساب بنجاح!');
+                else showToast('فشل النسخ، حاول مرة أخرى');
+            } catch (err) {
+                showToast('حدث خطأ أثناء النسخ');
+            }
+            document.body.removeChild(textArea);
+        });
+
+        function showToast(msg) {
+            const toastText = document.getElementById('toast-text');
+            toastText.textContent = msg;
+            toastEl.classList.remove('opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toastEl.classList.add('opacity-0', 'pointer-events-none');
+            }, 2500);
+        }
+
+        function escHtml(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        async function exportSummaryPDF() {
+            if (!window.html2canvas || !window.jspdf) {
+                showToast('مكتبات PDF لم تُحمّل، تأكد من الإنترنت');
+                return;
+            }
+            exportPdfBtn.disabled = true;
+            exportPdfBtn.style.opacity = '0.6';
+
+            const calc = calculateSettlements();
+            const hasLeader = appState.settlementMode === 'leader' && appState.leader;
+            const recipient = hasLeader ? appState.leader : (appState.persons[0] || '');
+            const phone = (appState.walletPhone || '').trim();
+            const wallets = [appState.stcActive ? 'STC Bank' : null, appState.barqActive ? 'برق' : null].filter(Boolean).join(' و ');
+            const th = 'padding:10px;border:1px solid #d9d2ff;background:#ede9ff;color:#18161a;font-weight:700;text-align:right;';
+            const td = 'padding:10px;border:1px solid #ede9ff;text-align:right;color:#18161a;';
+
+            const expensesRows = appState.expenses.map(e => {
+                const t = (e.targetPersons && e.targetPersons.length) ? e.targetPersons : appState.persons;
+                const tStr = t.length === appState.persons.length ? 'الجميع' : t.join('، ');
+                return `<tr><td style="${td}">${escHtml(e.title)}</td><td style="${td}">${escHtml(e.payer)}</td><td style="${td};font-weight:700;color:#4823ff">${formatCurrency(e.amount)}</td><td style="${td}">${escHtml(tStr)}</td></tr>`;
+            }).join('') || `<tr><td style="${td}" colspan="4">لا توجد مصاريف</td></tr>`;
+
+            const balanceRows = appState.persons.map(p => {
+                const b = calc.balances[p];
+                const status = b.receivable > 0.005 ? `<span style="color:#4823ff;font-weight:700">له ${formatCurrency(b.receivable)}</span>`
+                             : b.payable > 0.005 ? `<span style="color:#d97706;font-weight:700">عليه ${formatCurrency(b.payable)}</span>` : 'متساوي';
+                return `<tr><td style="${td};font-weight:600">${escHtml(p)}</td><td style="${td}">${formatCurrency(b.paid)}</td><td style="${td}">${formatCurrency(b.owed)}</td><td style="${td}">${status}</td></tr>`;
+            }).join('');
+
+            const transferRows = calc.settlements.map(s =>
+                `<tr><td style="${td}">${escHtml(s.from)}</td><td style="${td}">${escHtml(s.to)}</td><td style="${td};font-weight:800;color:#4823ff">${formatCurrency(s.amount)}</td></tr>`
+            ).join('') || `<tr><td style="${td}" colspan="3">الحسابات متعادلة 🎉</td></tr>`;
+
+            let payInfo = '';
+            if (recipient) {
+                payInfo += `<div>👤 المستلم: <b>${escHtml(recipient)}</b></div>`;
+                if ((appState.leaderIban || '').trim()) {
+                    payInfo += `<div>🏦 ${escHtml(appState.leaderBank)}</div><div dir="ltr" style="text-align:right;font-family:monospace">${escHtml(appState.leaderIban)}</div>`;
+                }
+                if (wallets) {
+                    payInfo += `<div>📱 متاح ${wallets}: ${phone ? `<span dir="ltr">${escHtml(phone)}</span>` : 'على نفس رقم (' + escHtml(recipient) + ')'}</div>`;
+                }
+            }
+
+            const wrap = document.createElement('div');
+            wrap.setAttribute('dir', 'rtl');
+            wrap.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;padding:40px;background:#fafaf8;color:#18161a;font-family:Tajawal,sans-serif;font-size:14px;line-height:1.7;';
+            wrap.innerHTML = `
+                <div style="background:#e7ff6e;padding:8px 16px;border-radius:100px;display:inline-block;font-weight:700;font-size:12px;margin-bottom:12px;">تقرير قطة معتمد</div>
+                <h1 style="font-size:32px;font-weight:800;margin:0 0 4px;color:#18161a">${escHtml(appState.tripName || 'قطة الطلعة')}</h1>
+                <div style="color:#898b91;margin-bottom:20px">${new Date().toLocaleDateString('ar-SA')}</div>
+                <div style="display:flex;gap:12px;margin-bottom:24px">
+                    <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">المشاركون<br><b style="font-size:22px;color:#4823ff">${appState.persons.length}</b></div>
+                    <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">الإجمالي<br><b style="font-size:22px;color:#4823ff">${formatCurrency(calc.totalExpenses)}</b></div>
+                    <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">متوسط الفرد<br><b style="font-size:22px;color:#18161a">${formatCurrency(calc.perPerson)}</b></div>
+                </div>
+                <h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">🧾 سجل المصاريف</h3>
+                <table style="width:100%;border-collapse:collapse;background:#ffffff"><tr><th style="${th}">البيان</th><th style="${th}">الدافع</th><th style="${th}">المبلغ</th><th style="${th}">المتحملون</th></tr>${expensesRows}</table>
+                <h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">💳 الحساب النهائي</h3>
+                <table style="width:100%;border-collapse:collapse;background:#ffffff"><tr><th style="${th}">الاسم</th><th style="${th}">دفع</th><th style="${th}">نصيبه</th><th style="${th}">الصافي</th></tr>${balanceRows}</table>
+                <h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">💸 التحويلات المطلوبة</h3>
+                <table style="width:100%;border-collapse:collapse;background:#ffffff"><tr><th style="${th}">من</th><th style="${th}">إلى</th><th style="${th}">المبلغ</th></tr>${transferRows}</table>
+                ${payInfo ? `<h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">🏦 تفاصيل التحويل</h3><div style="padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">${payInfo}</div>` : ''}
+            `;
+            document.body.appendChild(wrap);
+
+            try {
+                if (document.fonts && document.fonts.ready) await document.fonts.ready;
+                const canvas = await html2canvas(wrap, { scale: 2, backgroundColor: '#fafaf8', useCORS: true });
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const pageW = 210, pageH = 297;
+                const imgH = canvas.height * pageW / canvas.width;
+                const img = canvas.toDataURL('image/jpeg', 0.95);
+
+                let heightLeft = imgH, position = 0;
+                pdf.addImage(img, 'JPEG', 0, position, pageW, imgH);
+                heightLeft -= pageH;
+                while (heightLeft > 0) {
+                    position -= pageH;
+                    pdf.addPage();
+                    pdf.addImage(img, 'JPEG', 0, position, pageW, imgH);
+                    heightLeft -= pageH;
+                }
+
+                const fileName = (appState.tripName || 'قطة').replace(/[\\/:*?"<>|]/g, '').trim() || 'qatta';
+                pdf.save(fileName + '.pdf');
+                showToast('تم حفظ ملف PDF بنجاح');
+            } catch (err) {
+                console.error(err);
+                showToast('تعذر إنشاء PDF');
+            } finally {
+                document.body.removeChild(wrap);
+                exportPdfBtn.disabled = false;
+                exportPdfBtn.style.opacity = '1';
+            }
+        }
+
+        exportPdfBtn.addEventListener('click', exportSummaryPDF);
+
+        renderUI();
+    </script>
+</body>
+</html>
