@@ -33,6 +33,7 @@
                         graphite: '#222222',
                         carbon: '#333333',
                         destructive: '#e11d48',
+                        expenseRed: '#ee3a3a',
                     },
                     fontFamily: {
                         sans: ['Tajawal', 'Inter', 'sans-serif'],
@@ -61,6 +62,7 @@
             --chartreuse-receipt: #e7ff6e;
             --midnight-surface: #1e1b22;
             --slate-helper: #898b91;
+            --expense-red: #ee3a3a;
         }
 
         html, body { min-height: 100%; }
@@ -216,7 +218,7 @@
                     </span>
                     <h1 class="display-heading">حاسبة القطة</h1>
                     <p class="text-base sm:text-lg font-light text-slateHelper leading-relaxed max-w-xl">
-                        وزّع المصاريف بدقة متناهية، احسب مستحقات كل مشارك بأقل عدد تحويلات ممكنة، وشارك التقرير المعتمد فوراً.
+                        وزّع المصاريف بدقة متناهية، حدد إجمالي الحضور واكتب الدافعين فقط، واحسب مستحقات كل مشارك بأقل عدد تحويلات ممكنة.
                     </p>
                 </div>
 
@@ -238,25 +240,68 @@
                 <!-- RIGHT COLUMN -->
                 <div class="lg:col-span-7 flex flex-col gap-6">
 
-                    <!-- Persons Block -->
+                    <!-- Persons & Total Headcount Block -->
                     <section class="cake-card p-5 sm:p-6 flex flex-col gap-4">
                         <div class="flex items-center justify-between border-b border-lilac pb-3.5">
                             <div class="flex flex-col gap-0.5">
                                 <span class="eyebrow-label text-[11px]">الخطوة الأولى</span>
-                                <h2 class="text-lg font-bold text-obsidian flex items-center gap-2">المشاركون في القطة</h2>
+                                <h2 id="step1-section-title" class="text-lg font-bold text-obsidian flex items-center gap-2">المشاركون في القطة</h2>
                             </div>
                             <span class="bg-lilac text-electric font-semibold text-xs px-3.5 py-1 rounded-full tabular-nums">
-                                <span id="persons-count">0</span> مشاركين
+                                الإجمالي: <span id="persons-count">0</span> أشخاص
                             </span>
                         </div>
 
+                        <!-- Mode Switcher: All Members (Default) vs Total Headcount & Payers -->
+                        <div class="grid grid-cols-2 gap-1.5 bg-bone border border-periwinkle p-1 rounded-pill">
+                            <button type="button" id="mode-all-members-btn" class="py-2 px-3 rounded-pill text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-electric text-white">
+                                <i class="ph-bold ph-users text-sm"></i>
+                                <span>كتابة جميع الأعضاء</span>
+                            </button>
+                            <button type="button" id="mode-headcount-payers-btn" class="py-2 px-3 rounded-pill text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slateHelper hover:text-obsidian">
+                                <i class="ph-bold ph-users-three text-sm"></i>
+                                <span>العدد الإجمالي والدافعون</span>
+                            </button>
+                        </div>
+
+                        <!-- Total Headcount Smart Box (Shown only in 'headcount' mode) -->
+                        <div id="headcount-control-box" class="cake-card-lilac p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hidden">
+                            <div class="flex flex-col gap-1">
+                                <label for="total-headcount-input" class="text-xs font-bold text-obsidian flex items-center gap-1.5">
+                                    <i class="ph-fill ph-users-three text-electric text-base"></i>
+                                    <span>إجمالي عدد الأشخاص في القطة</span>
+                                </label>
+                                <p class="text-[11px] text-slateHelper leading-relaxed">
+                                    اكتب العدد الكلي للمشاركين، واقتصر بالأسفل على إضافة المساهمين بالدفع فقط (يزداد العدد تلقائياً إن تجاوزه المسجلون).
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center">
+                                <button type="button" id="dec-headcount-btn" title="تقليل العدد" class="w-9 h-9 rounded-full bg-paper border border-periwinkle text-obsidian font-bold hover:border-electric hover:text-electric transition-colors flex items-center justify-center">
+                                    <i class="ph-bold ph-minus text-xs"></i>
+                                </button>
+                                <input type="number" id="total-headcount-input" min="0" value="0" class="cake-input bg-paper w-16 text-center font-bold text-base py-1.5 tabular-nums" />
+                                <button type="button" id="inc-headcount-btn" title="زيادة العدد" class="w-9 h-9 rounded-full bg-paper border border-periwinkle text-obsidian font-bold hover:border-electric hover:text-electric transition-colors flex items-center justify-center">
+                                    <i class="ph-bold ph-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Add Person / Contributor Form -->
                         <form id="add-person-form" class="flex flex-col sm:flex-row gap-2.5">
                             <input type="text" id="person-name-input" placeholder="أدخل اسم المشارك..." class="cake-input flex-1 text-sm font-medium px-4 py-3" required />
                             <button type="submit" class="btn-electric px-6 py-3 text-sm shrink-0 flex items-center justify-center gap-1.5">
                                 <i class="ph-bold ph-plus text-base"></i>
-                                <span>إضافة مشارك</span>
+                                <span id="add-person-btn-text">إضافة مشارك</span>
                             </button>
                         </form>
+
+                        <!-- Contributors & Unspecified Status Bar (Shown only in 'headcount' mode) -->
+                        <div id="headcount-status-bar" class="hidden flex items-center justify-between text-[11px] text-slateHelper px-1">
+                            <span>المسجلون بالاسم: <strong id="named-count-badge" class="text-obsidian tabular-nums">0</strong></span>
+                            <span id="unnamed-count-indicator" class="hidden text-electric font-semibold bg-lilac px-2.5 py-0.5 rounded-full tabular-nums">
+                                + <span id="unnamed-count-val">0</span> مشاركين بدون اسم (تُحسب قطتهم تلقائياً)
+                            </span>
+                        </div>
 
                         <div id="persons-list" class="flex flex-wrap gap-2 pt-1 max-h-44 overflow-y-auto no-scrollbar"></div>
                     </section>
@@ -476,7 +521,8 @@
                         <div class="grid grid-cols-2 gap-3.5">
                             <div class="bg-white/5 border border-white/10 p-4 rounded-sm-card flex flex-col gap-1">
                                 <span class="text-xs font-medium text-lavenderGray">إجمالي المصاريف</span>
-                                <span id="total-amount" class="text-xl sm:text-2xl xl:text-3xl font-bold text-chartreuse tabular-nums tracking-tight">0.00 <span class="text-xs font-normal text-lavenderGray">ر.س</span></span>
+                                <!-- Total Expenses Highlighted in Custom Red #ee3a3a -->
+                                <span id="total-amount" style="color: #ee3a3a;" class="text-xl sm:text-2xl xl:text-3xl font-bold tabular-nums tracking-tight">0.00 <span class="text-xs font-normal text-lavenderGray">ر.س</span></span>
                             </div>
                             <div class="bg-white/5 border border-white/10 p-4 rounded-sm-card flex flex-col gap-1">
                                 <span class="text-xs font-medium text-lavenderGray">متوسط الفرد</span>
@@ -492,10 +538,17 @@
                             <div id="balances-list" class="flex flex-col gap-2.5 max-h-[340px] overflow-y-auto no-scrollbar"></div>
                         </div>
 
+                        <!-- Toggleable Smart Settlement Plan -->
                         <div class="flex flex-col gap-3 pt-3 border-t border-carbon" id="settlements-container-box">
-                            <div class="flex items-center justify-between">
+                            <div class="flex items-center justify-between gap-2">
                                 <h4 id="settlement-box-title" class="text-xs font-bold uppercase tracking-wider text-chartreuse">خطة تحويلات التسوية الذكية</h4>
-                                <span id="transfers-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-iris/20 text-iris tabular-nums">0 تحويلات</span>
+                                <div class="flex items-center gap-2">
+                                    <span id="transfers-count-badge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-iris/20 text-iris tabular-nums">0 تحويلات</span>
+                                    <button type="button" id="toggle-settlements-btn" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors flex items-center gap-1" title="إظهار أو إخفاء خطة التحويلات">
+                                        <i id="toggle-settlements-icon" class="ph ph-eye-slash text-sm"></i>
+                                        <span id="toggle-settlements-text">إخفاء</span>
+                                    </button>
+                                </div>
                             </div>
                             <div id="settlements-list" class="flex flex-col gap-2.5"></div>
                         </div>
@@ -531,7 +584,7 @@
         <span id="toast-text">تم النسخ بنجاح!</span>
     </div>
 
-    <div id="confirm-modal" class="fixed inset-0 bg-obsidian/60 backdrop-blur-xs hidden z-50 flex items-center justify-center p-4">
+    <div id="confirm-modal" class="fixed inset-0 bg-obsidian/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
         <div class="cake-card p-6 max-w-sm w-full flex flex-col gap-4">
             <div class="flex items-center gap-3 text-destructive">
                 <div class="w-10 h-10 rounded-full bg-rose-50 flex items-center justify-center">
@@ -548,7 +601,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'qatta_calculator_app_data_v9';
+        const STORAGE_KEY = 'qatta_calculator_app_data_v10';
 
         const AVATAR_COLORS = [
             'bg-[#4823ff] text-white',
@@ -586,6 +639,9 @@
             barqActive: false,
             walletDisplayMode: 'name',
             walletPhone: '',
+            participantsMode: 'all', // 'all' (default) | 'headcount'
+            totalHeadcount: 0,
+            showSettlementsPlan: true,
             persons: [],
             expenses: []
         };
@@ -593,7 +649,21 @@
         let currentEditingExpenseId = null;
 
         const tripNameInput = document.getElementById('trip-name');
+        const step1SectionTitle = document.getElementById('step1-section-title');
+        const modeAllMembersBtn = document.getElementById('mode-all-members-btn');
+        const modeHeadcountPayersBtn = document.getElementById('mode-headcount-payers-btn');
+        const headcountControlBox = document.getElementById('headcount-control-box');
+        const headcountStatusBar = document.getElementById('headcount-status-bar');
+        const addPersonBtnText = document.getElementById('add-person-btn-text');
+
         const personsCountEl = document.getElementById('persons-count');
+        const totalHeadcountInput = document.getElementById('total-headcount-input');
+        const decHeadcountBtn = document.getElementById('dec-headcount-btn');
+        const incHeadcountBtn = document.getElementById('inc-headcount-btn');
+        const namedCountBadge = document.getElementById('named-count-badge');
+        const unnamedCountIndicator = document.getElementById('unnamed-count-indicator');
+        const unnamedCountVal = document.getElementById('unnamed-count-val');
+
         const personsListEl = document.getElementById('persons-list');
         const addPersonForm = document.getElementById('add-person-form');
         const personNameInput = document.getElementById('person-name-input');
@@ -635,6 +705,9 @@
         const settlementBoxTitle = document.getElementById('settlement-box-title');
         const settlementStatusBadge = document.getElementById('settlement-status-badge');
         const transfersCountBadge = document.getElementById('transfers-count-badge');
+        const toggleSettlementsBtn = document.getElementById('toggle-settlements-btn');
+        const toggleSettlementsIcon = document.getElementById('toggle-settlements-icon');
+        const toggleSettlementsText = document.getElementById('toggle-settlements-text');
 
         const copySummaryBtn = document.getElementById('copy-summary-btn');
         const exportPdfBtn = document.getElementById('export-pdf-btn');
@@ -645,6 +718,21 @@
         const confirmModalMsg = document.getElementById('confirm-modal-msg');
         const confirmModalYes = document.getElementById('confirm-modal-yes');
         const confirmModalNo = document.getElementById('confirm-modal-no');
+
+        // Smart helper: returns effective total participant count based on selected mode
+        function getEffectiveHeadcount() {
+            const namedCount = appState.persons.length;
+            if (appState.participantsMode !== 'headcount') {
+                return namedCount;
+            }
+            const storedTotal = parseInt(appState.totalHeadcount, 10) || 0;
+            return Math.max(namedCount, storedTotal);
+        }
+
+        function getUnnamedCount() {
+            if (appState.participantsMode !== 'headcount') return 0;
+            return Math.max(0, getEffectiveHeadcount() - appState.persons.length);
+        }
 
         function saveToStorage() {
             try {
@@ -668,15 +756,30 @@
                             tripName: 'قطة الطلعة', leader: '', leaderBank: 'مصرف الراجحي',
                             leaderIban: '', additionalBanks: [], settlementMode: 'direct',
                             stcActive: false, barqActive: false, walletDisplayMode: 'name',
-                            walletPhone: '', persons: [], expenses: []
+                            walletPhone: '', participantsMode: 'all', totalHeadcount: parsed.persons.length,
+                            showSettlementsPlan: true, persons: [], expenses: []
                         }, parsed);
 
+                        // Ensure smart constraint holds on load
+                        if ((parseInt(appState.totalHeadcount, 10) || 0) < appState.persons.length) {
+                            appState.totalHeadcount = appState.persons.length;
+                        }
+
                         appState.expenses.forEach(exp => {
-                            if (!exp.targetPersons || !Array.isArray(exp.targetPersons) || exp.targetPersons.length === 0) {
-                                exp.targetPersons = [...appState.persons];
-                            } else {
-                                exp.targetPersons = exp.targetPersons.filter(p => appState.persons.includes(p));
-                                if (exp.targetPersons.length === 0) exp.targetPersons = [...appState.persons];
+                            if (exp.isAllGroup === undefined) {
+                                if (!exp.targetPersons || !Array.isArray(exp.targetPersons) || exp.targetPersons.length === 0) {
+                                    exp.isAllGroup = true;
+                                    exp.targetPersons = [...appState.persons];
+                                } else {
+                                    exp.targetPersons = exp.targetPersons.filter(p => appState.persons.includes(p));
+                                    exp.isAllGroup = (exp.targetPersons.length === appState.persons.length);
+                                }
+                            } else if (!exp.isAllGroup) {
+                                exp.targetPersons = (exp.targetPersons || []).filter(p => appState.persons.includes(p));
+                                if (exp.targetPersons.length === 0) {
+                                    exp.isAllGroup = true;
+                                    exp.targetPersons = [...appState.persons];
+                                }
                             }
                         });
                     }
@@ -734,13 +837,20 @@
             }
         }
 
-        function renderExpenseParticipantCheckboxes(selectedList = null) {
+        function renderExpenseParticipantCheckboxes(selectedList = null, isAllGroup = true) {
             expenseParticipantsCheckboxes.innerHTML = '';
-            if (appState.persons.length === 0) {
-                expenseParticipantsCheckboxes.innerHTML = '<span class="text-xs text-slateHelper">أضف مشاركين في الخطوة الأولى أولاً</span>';
+            const unnamedCount = getUnnamedCount();
+
+            if (appState.persons.length === 0 && unnamedCount === 0) {
+                expenseParticipantsCheckboxes.innerHTML = '<span class="text-xs text-slateHelper">حدد عدد الأشخاص أو أضف مساهماً في الخطوة الأولى</span>';
                 return;
             }
-            const activeSet = new Set(selectedList && selectedList.length > 0 ? selectedList : appState.persons);
+
+            const activeSet = new Set(
+                !isAllGroup && selectedList && selectedList.length > 0
+                    ? selectedList
+                    : appState.persons
+            );
 
             appState.persons.forEach(person => {
                 const label = document.createElement('label');
@@ -749,19 +859,55 @@
                 const chk = document.createElement('input');
                 chk.type = 'checkbox';
                 chk.value = person;
-                chk.checked = activeSet.has(person);
+                chk.dataset.role = 'named';
+                chk.checked = isAllGroup ? true : activeSet.has(person);
                 chk.className = 'accent-[#4823ff] rounded';
 
                 label.appendChild(chk);
                 label.appendChild(document.createTextNode(person));
                 expenseParticipantsCheckboxes.appendChild(label);
             });
+
+            if (unnamedCount > 0) {
+                const label = document.createElement('label');
+                label.className = 'flex items-center gap-2 bg-paper border border-periwinkle px-3 py-1.5 rounded-full cursor-pointer text-xs font-semibold text-electric hover:border-electric transition-colors';
+
+                const chk = document.createElement('input');
+                chk.type = 'checkbox';
+                chk.value = '__UNNAMED__';
+                chk.dataset.role = 'unnamed';
+                chk.checked = isAllGroup;
+                chk.className = 'accent-[#4823ff] rounded';
+
+                label.appendChild(chk);
+                label.appendChild(document.createTextNode(`بقية المشاركين (${unnamedCount})`));
+                expenseParticipantsCheckboxes.appendChild(label);
+            }
         }
 
-        function getSelectedExpenseParticipants() {
-            const checkboxes = expenseParticipantsCheckboxes.querySelectorAll('input[type="checkbox"]:checked');
-            const selected = Array.from(checkboxes).map(c => c.value);
-            return selected.length > 0 ? selected : [...appState.persons];
+        function getSelectedExpenseData() {
+            const namedCheckboxes = expenseParticipantsCheckboxes.querySelectorAll('input[data-role="named"]:checked');
+            const unnamedCheckbox = expenseParticipantsCheckboxes.querySelector('input[data-role="unnamed"]');
+
+            const selectedNamed = Array.from(namedCheckboxes).map(c => c.value);
+            const includeUnnamed = unnamedCheckbox ? unnamedCheckbox.checked : true;
+            const unnamedCount = getUnnamedCount();
+
+            // Treat as full group if all named + unnamed are selected, OR if nothing is selected
+            if ((selectedNamed.length === appState.persons.length && (unnamedCount === 0 || includeUnnamed)) ||
+                (selectedNamed.length === 0 && (!includeUnnamed || unnamedCount === 0))) {
+                return {
+                    isAllGroup: true,
+                    includeUnnamed: unnamedCount > 0,
+                    targetPersons: [...appState.persons]
+                };
+            }
+
+            return {
+                isAllGroup: false,
+                includeUnnamed: unnamedCount > 0 ? includeUnnamed : false,
+                targetPersons: selectedNamed
+            };
         }
 
         selectAllParticipantsBtn.addEventListener('click', () => {
@@ -775,26 +921,41 @@
 
         function calculateSettlements() {
             const totalExpenses = appState.expenses.reduce((sum, item) => sum + Number(item.amount), 0);
-            const count = appState.persons.length;
-            const perPerson = count > 0 ? (totalExpenses / count) : 0;
+            const effectiveCount = getEffectiveHeadcount();
+            const unnamedCount = getUnnamedCount();
+            const perPerson = effectiveCount > 0 ? (totalExpenses / effectiveCount) : 0;
 
             const paidTotals = {};
             const owedTotals = {};
             appState.persons.forEach(p => { paidTotals[p] = 0; owedTotals[p] = 0; });
+            let unnamedOwedTotal = 0;
 
             appState.expenses.forEach(exp => {
                 const amt = Number(exp.amount) || 0;
                 if (paidTotals[exp.payer] !== undefined) paidTotals[exp.payer] += amt;
 
-                const targets = (exp.targetPersons && exp.targetPersons.length > 0)
-                    ? exp.targetPersons.filter(p => appState.persons.includes(p))
-                    : [...appState.persons];
+                const isAll = exp.isAllGroup !== undefined
+                    ? exp.isAllGroup
+                    : (!exp.targetPersons || exp.targetPersons.length === 0 || exp.targetPersons.length === appState.persons.length);
 
-                if (targets.length > 0) {
-                    const share = amt / targets.length;
-                    targets.forEach(p => {
+                if (isAll && effectiveCount > 0) {
+                    const share = amt / effectiveCount;
+                    appState.persons.forEach(p => {
                         if (owedTotals[p] !== undefined) owedTotals[p] += share;
                     });
+                    unnamedOwedTotal += share * unnamedCount;
+                } else {
+                    const targets = (exp.targetPersons || []).filter(p => appState.persons.includes(p));
+                    const expUnnamedCount = (exp.includeUnnamed && unnamedCount > 0) ? unnamedCount : 0;
+                    const totalRecipients = targets.length + expUnnamedCount;
+
+                    if (totalRecipients > 0) {
+                        const share = amt / totalRecipients;
+                        targets.forEach(p => {
+                            if (owedTotals[p] !== undefined) owedTotals[p] += share;
+                        });
+                        unnamedOwedTotal += share * expUnnamedCount;
+                    }
                 }
             });
 
@@ -817,7 +978,15 @@
                 };
             });
 
-            const mathMismatch = Math.abs(netSumCheck) > 0.05;
+            // Include unnamed participants share in balance math verification & settlements
+            const unnamedTotalRounded = Math.round((unnamedOwedTotal + Number.EPSILON) * 100) / 100;
+            const unnamedPerPersonRounded = unnamedCount > 0
+                ? Math.round(((unnamedOwedTotal / unnamedCount) + Number.EPSILON) * 100) / 100
+                : 0;
+
+            netSumCheck -= unnamedTotalRounded;
+            const mathMismatch = Math.abs(netSumCheck) > 0.25;
+
             let settlements = [];
 
             if (appState.settlementMode === 'leader' && appState.leader && appState.persons.includes(appState.leader)) {
@@ -831,6 +1000,14 @@
                         settlements.push({ from: leaderName, to: person, amount: b.receivable });
                     }
                 });
+                if (unnamedCount > 0 && unnamedPerPersonRounded > 0.005) {
+                    settlements.push({
+                        from: `كل مشارك من البقية (${unnamedCount})`,
+                        to: leaderName,
+                        amount: unnamedPerPersonRounded,
+                        isGroupShare: true
+                    });
+                }
             } else {
                 let debtors = [];
                 let creditors = [];
@@ -839,6 +1016,13 @@
                     if (net < -0.005) debtors.push({ name: person, amount: Math.abs(net) });
                     else if (net > 0.005) creditors.push({ name: person, amount: net });
                 });
+
+                // Add unnamed group participants as individual debtors so creditors get settled cleanly
+                if (unnamedCount > 0 && unnamedPerPersonRounded > 0.005) {
+                    for (let k = 1; k <= unnamedCount; k++) {
+                        debtors.push({ name: `مشارك #${appState.persons.length + k}`, amount: unnamedPerPersonRounded });
+                    }
+                }
 
                 debtors.sort((a, b) => b.amount - a.amount);
                 creditors.sort((a, b) => b.amount - a.amount);
@@ -859,7 +1043,19 @@
                 }
             }
 
-            return { totalExpenses, perPerson, paidTotals, owedTotals, balances, settlements, mathMismatch };
+            return {
+                totalExpenses,
+                perPerson,
+                effectiveCount,
+                unnamedCount,
+                unnamedTotalRounded,
+                unnamedPerPersonRounded,
+                paidTotals,
+                owedTotals,
+                balances,
+                settlements,
+                mathMismatch
+            };
         }
 
         window.startEditExpense = function(id) {
@@ -876,7 +1072,8 @@
             submitExpenseBtnText.textContent = 'حفظ التعديلات';
             cancelEditExpenseBtn.classList.remove('hidden');
 
-            renderExpenseParticipantCheckboxes(exp.targetPersons);
+            const isAll = exp.isAllGroup !== undefined ? exp.isAllGroup : true;
+            renderExpenseParticipantCheckboxes(exp.targetPersons, isAll, exp.includeUnnamed);
             addExpenseForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
 
@@ -888,17 +1085,56 @@
             expenseFormTitle.textContent = 'تسجيل مصروف جديد';
             submitExpenseBtnText.textContent = 'إضافة المصروف للقطة';
             cancelEditExpenseBtn.classList.add('hidden');
-            renderExpenseParticipantCheckboxes();
+            renderExpenseParticipantCheckboxes(null, true, true);
         }
 
         cancelEditExpenseBtn.addEventListener('click', resetExpenseForm);
 
         function renderUI() {
+            const isHeadcountMode = appState.participantsMode === 'headcount';
+
+            // Update Mode Switcher Tabs & Step 1 UI
+            if (isHeadcountMode) {
+                modeHeadcountPayersBtn.className = 'py-2 px-3 rounded-pill text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-electric text-white';
+                modeAllMembersBtn.className = 'py-2 px-3 rounded-pill text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slateHelper hover:text-obsidian';
+                step1SectionTitle.textContent = 'العدد الإجمالي والدافعون';
+                headcountControlBox.classList.remove('hidden');
+                headcountStatusBar.classList.remove('hidden');
+                personNameInput.placeholder = 'أدخل اسم المساهم بالدفع (أو مشارك محدد)...';
+                addPersonBtnText.textContent = 'إضافة مساهم';
+            } else {
+                modeAllMembersBtn.className = 'py-2 px-3 rounded-pill text-xs font-bold transition-all flex items-center justify-center gap-1.5 bg-electric text-white';
+                modeHeadcountPayersBtn.className = 'py-2 px-3 rounded-pill text-xs font-bold transition-all flex items-center justify-center gap-1.5 text-slateHelper hover:text-obsidian';
+                step1SectionTitle.textContent = 'المشاركون في القطة';
+                headcountControlBox.classList.add('hidden');
+                headcountStatusBar.classList.add('hidden');
+                personNameInput.placeholder = 'أدخل اسم المشارك...';
+                addPersonBtnText.textContent = 'إضافة مشارك';
+            }
+
+            // Enforce smart headcount constraint automatically
+            const effectiveCount = getEffectiveHeadcount();
+            const unnamedCount = getUnnamedCount();
+            if (isHeadcountMode) {
+                appState.totalHeadcount = effectiveCount;
+            }
+
             tripNameInput.value = appState.tripName || '';
             settlementModeSelect.value = appState.settlementMode || 'direct';
             leaderBankSelect.value = appState.leaderBank || 'مصرف الراجحي';
             leaderIbanInput.value = appState.leaderIban || '';
-            personsCountEl.textContent = appState.persons.length;
+
+            personsCountEl.textContent = effectiveCount;
+            totalHeadcountInput.value = effectiveCount;
+            totalHeadcountInput.min = appState.persons.length;
+            namedCountBadge.textContent = appState.persons.length;
+
+            if (unnamedCount > 0) {
+                unnamedCountIndicator.classList.remove('hidden');
+                unnamedCountVal.textContent = unnamedCount;
+            } else {
+                unnamedCountIndicator.classList.add('hidden');
+            }
 
             if (appState.settlementMode === 'leader') {
                 leaderConfigSection.classList.remove('hidden');
@@ -907,11 +1143,15 @@
             }
 
             updateSelectDropdowns();
-            renderExpenseParticipantCheckboxes(currentEditingExpenseId ? undefined : null);
+            if (!currentEditingExpenseId) {
+                renderExpenseParticipantCheckboxes(null, true);
+            }
 
             personsListEl.innerHTML = '';
-            if (appState.persons.length === 0) {
-                personsListEl.innerHTML = '<span class="text-xs text-slateHelper py-1">لا يوجد مشاركون بعد — أضف أسماء الشباب للبدء</span>';
+            if (appState.persons.length === 0 && unnamedCount === 0) {
+                personsListEl.innerHTML = isHeadcountMode
+                    ? '<span class="text-xs text-slateHelper py-1">حدد إجمالي العدد أو أضف أسماء الدافعين للبدء</span>'
+                    : '<span class="text-xs text-slateHelper py-1">لا يوجد مشاركون بعد — أضف أسماء المشاركين للبدء</span>';
             } else {
                 appState.persons.forEach(function(person) {
                     const isLeader = person === appState.leader && appState.settlementMode === 'leader';
@@ -935,6 +1175,13 @@
                     pill.appendChild(delBtn);
                     personsListEl.appendChild(pill);
                 });
+
+                if (unnamedCount > 0) {
+                    const guestPill = document.createElement('div');
+                    guestPill.className = 'flex items-center gap-2 bg-bone border border-dashed border-periwinkle text-slateHelper text-xs font-semibold px-3 py-1.5 rounded-full';
+                    guestPill.innerHTML = `<i class="ph-fill ph-users text-electric"></i><span>+ ${unnamedCount} مشاركين غير مسمّين</span>`;
+                    personsListEl.appendChild(guestPill);
+                }
             }
 
             additionalBanksContainer.innerHTML = '';
@@ -949,8 +1196,8 @@
                         </button>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input type="text" placeholder="اسم البنك (مثال: بنك الإنماء)" value="${item.bank || ''}" oninput="updateExtraBank(${idx}, 'bank', this.value)" class="cake-input bg-paper text-xs font-semibold px-3.5 py-2.5" />
-                        <input type="text" placeholder="رقم الحساب / الآيبان" value="${item.iban || ''}" oninput="updateExtraBank(${idx}, 'iban', this.value)" class="cake-input bg-paper text-xs font-mono font-semibold px-3.5 py-2.5 text-right" />
+                        <input type="text" placeholder="اسم البنك (مثال: بنك الإنماء)" value="${escHtml(item.bank || '')}" oninput="updateExtraBank(${idx}, 'bank', this.value)" class="cake-input bg-paper text-xs font-semibold px-3.5 py-2.5" />
+                        <input type="text" placeholder="رقم الحساب / الآيبان" value="${escHtml(item.iban || '')}" oninput="updateExtraBank(${idx}, 'iban', this.value)" class="cake-input bg-paper text-xs font-mono font-semibold px-3.5 py-2.5 text-right" />
                     </div>
                 `;
                 additionalBanksContainer.appendChild(div);
@@ -991,9 +1238,17 @@
                 expensesListEl.innerHTML = '<div class="md:col-span-2 cake-card p-6 text-center text-sm font-normal text-slateHelper">لم يتم تسجيل أي مصاريف حتى الآن. أضف أول فاتورة من الأعلى.</div>';
             } else {
                 appState.expenses.forEach(function(exp) {
-                    const targets = (exp.targetPersons && exp.targetPersons.length > 0) ? exp.targetPersons : appState.persons;
-                    const isAll = targets.length === appState.persons.length;
-                    const targetStr = isAll ? 'الجميع' : targets.join('، ');
+                    const isAll = exp.isAllGroup !== undefined
+                        ? exp.isAllGroup
+                        : (!exp.targetPersons || exp.targetPersons.length === 0 || exp.targetPersons.length === appState.persons.length);
+                    let targetStr = '';
+                    if (isAll) {
+                        targetStr = `الجميع (${effectiveCount})`;
+                    } else {
+                        const parts = [...(exp.targetPersons || [])];
+                        if (exp.includeUnnamed && unnamedCount > 0) parts.push(`بقية المشاركين (${unnamedCount})`);
+                        targetStr = parts.join('، ') || `الجميع (${effectiveCount})`;
+                    }
 
                     const card = document.createElement('div');
                     card.className = 'cake-card p-4 flex flex-col justify-between gap-3';
@@ -1004,8 +1259,8 @@
                                     ${getInitials(exp.payer)}
                                 </div>
                                 <div class="flex flex-col min-w-0">
-                                    <span class="text-sm sm:text-base font-semibold text-obsidian truncate">${exp.title}</span>
-                                    <span class="text-xs text-slateHelper font-normal truncate">دفعها: <strong class="text-obsidian font-semibold">${exp.payer}</strong></span>
+                                    <span class="text-sm sm:text-base font-semibold text-obsidian truncate">${escHtml(exp.title)}</span>
+                                    <span class="text-xs text-slateHelper font-normal truncate">دفعها: <strong class="text-obsidian font-semibold">${escHtml(exp.payer)}</strong></span>
                                 </div>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
@@ -1020,7 +1275,7 @@
                         <div class="flex items-center justify-between text-xs text-slateHelper border-t border-lilac pt-2.5 gap-2">
                             <span class="flex items-center gap-1.5 truncate">
                                 <i class="ph ph-users text-electric shrink-0"></i>
-                                <span class="truncate" title="${targetStr}"><span class="text-obsidian font-medium">${targetStr}</span></span>
+                                <span class="truncate" title="${escHtml(targetStr)}"><span class="text-obsidian font-medium">${escHtml(targetStr)}</span></span>
                             </span>
                             <span class="text-sm font-bold text-electric tabular-nums shrink-0">${formatCurrency(exp.amount)}</span>
                         </div>
@@ -1034,6 +1289,8 @@
             if (calc.mathMismatch) mathMismatchWarning.classList.remove('hidden');
             else mathMismatchWarning.classList.add('hidden');
 
+            // Render Total Expenses with custom red color #ee3a3a
+            totalAmountEl.style.color = '#ee3a3a';
             totalAmountEl.innerHTML = `${(Math.round((calc.totalExpenses + Number.EPSILON) * 100) / 100).toFixed(2)} <span class="text-xs font-normal text-lavenderGray">ر.س</span>`;
             perPersonAmountEl.innerHTML = `${(Math.round((calc.perPerson + Number.EPSILON) * 100) / 100).toFixed(2)} <span class="text-xs font-normal text-lavenderGray">ر.س</span>`;
 
@@ -1049,10 +1306,10 @@
             transfersCountBadge.textContent = `${calc.settlements.length} تحويلات`;
 
             balancesListEl.innerHTML = '';
-            if (appState.persons.length === 0) {
-                balancesListEl.innerHTML = '<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-normal text-lavenderGray">أضف مشاركين لعرض الموقف المالي لكل فرد.</div>';
+            if (appState.persons.length === 0 && calc.unnamedCount === 0) {
+                balancesListEl.innerHTML = '<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-normal text-lavenderGray">حدد العدد أو أضف مساهمين لعرض الموقف المالي.</div>';
             } else {
-                const maxVal = Math.max(...appState.persons.map(p => Math.max(calc.balances[p].paid, calc.balances[p].owed)), 1);
+                const maxVal = Math.max(...appState.persons.map(p => Math.max(calc.balances[p].paid, calc.balances[p].owed)), calc.unnamedPerPersonRounded, 1);
 
                 appState.persons.forEach(function(person) {
                     const b = calc.balances[person];
@@ -1075,11 +1332,11 @@
                         <div class="flex items-center justify-between gap-2">
                             <div class="flex items-center gap-2.5">
                                 <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${getAvatarStyle(person)}">
-                                    ${getInitials(person)}
+                                    ${escHtml(getInitials(person))}
                                 </div>
                                 <div class="flex flex-col">
                                     <span class="text-sm font-semibold text-white flex items-center gap-1.5">
-                                        ${person}
+                                        ${escHtml(person)}
                                         ${isLeader ? '<span class="text-[10px] bg-iris text-white px-2 py-0.5 rounded-full">المدير</span>' : ''}
                                     </span>
                                     <span class="text-[11px] text-lavenderGray tabular-nums">دفع ${formatCurrency(b.paid)} • نصيبه ${formatCurrency(b.owed)}</span>
@@ -1093,6 +1350,42 @@
                     `;
                     balancesListEl.appendChild(item);
                 });
+
+                // Summary card for unnamed participants if any exist
+                if (calc.unnamedCount > 0) {
+                    const guestItem = document.createElement('div');
+                    guestItem.className = 'flex flex-col gap-2 bg-white/5 border border-dashed border-white/20 p-3.5 rounded-sm-card';
+                    guestItem.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-white/10 text-powder flex items-center justify-center text-xs font-bold shrink-0">
+                                    +${calc.unnamedCount}
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-semibold text-white">بقية المشاركين (${calc.unnamedCount} أشخاص)</span>
+                                    <span class="text-[11px] text-lavenderGray tabular-nums">دفعوا 0.00 ر.س • نصيب الفرد ${formatCurrency(calc.unnamedPerPersonRounded)}</span>
+                                </div>
+                            </div>
+                            <div class="text-left shrink-0">
+                                <span class="bg-powder/20 text-powder border border-powder/30 font-semibold text-xs px-2.5 py-0.5 rounded-full tabular-nums">
+                                    على الواحد ${formatCurrency(calc.unnamedPerPersonRounded)}
+                                </span>
+                            </div>
+                        </div>
+                    `;
+                    balancesListEl.appendChild(guestItem);
+                }
+            }
+
+            // Toggle visibility of Smart Settlement Plan
+            if (appState.showSettlementsPlan) {
+                settlementsListEl.classList.remove('hidden');
+                toggleSettlementsIcon.className = 'ph ph-eye-slash text-sm';
+                toggleSettlementsText.textContent = 'إخفاء';
+            } else {
+                settlementsListEl.classList.add('hidden');
+                toggleSettlementsIcon.className = 'ph ph-eye text-sm';
+                toggleSettlementsText.textContent = 'إظهار';
             }
 
             settlementsListEl.innerHTML = '';
@@ -1106,9 +1399,9 @@
                         row.className = 'flex items-center justify-between bg-white/5 border border-white/10 p-3.5 rounded-sm-card text-xs';
                         row.innerHTML = `
                             <div class="flex items-center gap-2 font-semibold text-white">
-                                <span class="text-powder">${st.from}</span>
+                                <span class="text-powder">${escHtml(st.from)}</span>
                                 <i class="ph-bold ph-arrow-left text-lavenderGray"></i>
-                                <span class="text-chartreuse">${st.to}</span>
+                                <span class="text-chartreuse">${escHtml(st.to)}</span>
                             </div>
                             <span class="font-bold text-white text-sm tabular-nums">${formatCurrency(st.amount)}</span>
                         `;
@@ -1117,7 +1410,7 @@
                 }
             } else {
                 settlementBoxTitle.textContent = 'خطة تحويلات التسوية الذكية';
-                if (appState.persons.length === 0) {
+                if (effectiveCount === 0) {
                     settlementsListEl.innerHTML = `<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-normal text-lavenderGray">أضف المشاركين أولاً لحساب خطة التحويلات.</div>`;
                 } else if (calc.settlements.length === 0) {
                     settlementsListEl.innerHTML = `<div class="p-4 rounded-sm-card bg-white/5 border border-white/10 text-center text-xs font-medium text-lavenderGray">جميع الحسابات متساوية ومتوازنة بالكامل</div>`;
@@ -1127,9 +1420,9 @@
                         row.className = 'flex items-center justify-between bg-white/5 border border-white/10 p-3.5 rounded-sm-card text-xs';
                         row.innerHTML = `
                             <div class="flex items-center gap-2 font-semibold text-white">
-                                <span class="text-powder">${st.from}</span>
+                                <span class="text-powder">${escHtml(st.from)}</span>
                                 <i class="ph-bold ph-arrow-left text-lavenderGray"></i>
-                                <span class="text-chartreuse">${st.to}</span>
+                                <span class="text-chartreuse">${escHtml(st.to)}</span>
                             </div>
                             <span class="font-bold text-white text-sm tabular-nums">${formatCurrency(st.amount)}</span>
                         `;
@@ -1148,7 +1441,7 @@
             let lines = [];
             lines.push(`📊 ${appState.tripName || 'ملخص قَطّة الطلعة'}`);
             lines.push(`━━━━━━━━━━━━━━━━━━`);
-            lines.push(`👥 عدد المشاركين: ${appState.persons.length} أشخاص`);
+            lines.push(`👥 عدد المشاركين: ${calc.effectiveCount} أشخاص`);
             lines.push(`💰 إجمالي المصاريف: ${formatCurrency(calc.totalExpenses)}`);
             lines.push(`💵 متوسط الفرد: ${formatCurrency(calc.perPerson)}`);
             lines.push(`━━━━━━━━━━━━━━━━━━`);
@@ -1158,9 +1451,17 @@
                 lines.push(`- لا توجد مصاريف مسجلة`);
             } else {
                 appState.expenses.forEach(exp => {
-                    const targets = (exp.targetPersons && exp.targetPersons.length > 0) ? exp.targetPersons : appState.persons;
-                    const isAll = targets.length === appState.persons.length;
-                    const targetStr = isAll ? 'الجميع' : targets.join('، ');
+                    const isAll = exp.isAllGroup !== undefined
+                        ? exp.isAllGroup
+                        : (!exp.targetPersons || exp.targetPersons.length === 0 || exp.targetPersons.length === appState.persons.length);
+                    let targetStr = '';
+                    if (isAll) {
+                        targetStr = `الجميع (${calc.effectiveCount})`;
+                    } else {
+                        const parts = [...(exp.targetPersons || [])];
+                        if (exp.includeUnnamed && calc.unnamedCount > 0) parts.push(`بقية المشاركين (${calc.unnamedCount})`);
+                        targetStr = parts.join('، ') || `الجميع (${calc.effectiveCount})`;
+                    }
                     lines.push(`- ${exp.title}: ${formatCurrency(exp.amount)} (دفعها ${exp.payer}) [المتحملون: ${targetStr}]`);
                 });
             }
@@ -1175,54 +1476,116 @@
                 else if (b.payable > 0.005) lines.push(`  • المتبقي عليه: ${formatCurrency(b.payable)}`);
                 else lines.push(`  • صافي الحساب: 0.00 ر.س`);
             });
-            lines.push(`━━━━━━━━━━━━━━━━━━`);
-
-            const recipientName = hasLeader ? appState.leader : (appState.persons[0] || 'غير محدد');
-
-            lines.push(`🏦 تفاصيل المستلم والتحويل`);
-            lines.push(`👤 المستلم الرئيسي: ${recipientName}`);
-
-            const hasValidIban = appState.leaderIban && appState.leaderIban.trim().length > 0;
-            if (hasValidIban) {
-                lines.push(`🏦 البنك: ${appState.leaderBank || 'مصرف الراجحي'}`);
-                lines.push(`💳 رقم الآيبان: ${appState.leaderIban}`);
-            }
-
-            if (appState.additionalBanks && appState.additionalBanks.length > 0) {
-                appState.additionalBanks.forEach(b => {
-                    if ((b.iban || '').trim()) {
-                        lines.push(`🏦 ${b.bank || 'بنك إضافي'}: ${b.iban}`);
-                    }
-                });
-            }
-
-            const stcOn = appState.stcActive;
-            const barqOn = appState.barqActive;
-
-            const cleanPhone = (appState.walletPhone || '').trim();
-            const phoneDisplayStr = cleanPhone ? `\u202A${cleanPhone}\u202C` : null;
-            const showPhone = (appState.walletDisplayMode === 'phone' || cleanPhone.length > 0) && phoneDisplayStr;
-
-            if (stcOn && barqOn) {
-                lines.push(showPhone ? `📱 متاح برق وSTC Bank: ${phoneDisplayStr}` : `📱 متاح برق وSTC Bank: على نفس رقم (${recipientName})`);
-            } else if (stcOn) {
-                lines.push(showPhone ? `📱 متاح التحويل على STC Bank: ${phoneDisplayStr}` : `📱 متاح التحويل على STC Bank: على نفس رقم (${recipientName})`);
-            } else if (barqOn) {
-                lines.push(showPhone ? `📱 متاح التحويل على برق: ${phoneDisplayStr}` : `📱 متاح التحويل على برق: على نفس رقم (${recipientName})`);
+            if (calc.unnamedCount > 0) {
+                lines.push(`👥 بقية المشاركين (${calc.unnamedCount} أشخاص)`);
+                lines.push(`  • نصيب الفرد المطلوب: ${formatCurrency(calc.unnamedPerPersonRounded)}`);
             }
             lines.push(`━━━━━━━━━━━━━━━━━━`);
 
-            lines.push(`💸 التحويلات المطلوبة (المسواة):`);
-            if (calc.settlements.length === 0) {
-                lines.push(`- لا توجد تحويلات مطلوبة، الحسابات متعادلة 🎉`);
-            } else {
-                calc.settlements.forEach(st => {
-                    lines.push(`- ${st.from} يحوّل إلى ${st.to}: ${formatCurrency(st.amount)}`);
-                });
+            if (hasLeader) {
+                lines.push(`🏦 تفاصيل المستلم والتحويل`);
+                lines.push(`👤 المستلم الرئيسي: ${appState.leader}`);
+
+                const hasValidIban = appState.leaderIban && appState.leaderIban.trim().length > 0;
+                if (hasValidIban) {
+                    lines.push(`🏦 البنك: ${appState.leaderBank || 'مصرف الراجحي'}`);
+                    lines.push(`💳 رقم الآيبان: ${appState.leaderIban}`);
+                }
+
+                if (appState.additionalBanks && appState.additionalBanks.length > 0) {
+                    appState.additionalBanks.forEach(b => {
+                        if ((b.iban || '').trim()) {
+                            lines.push(`🏦 ${b.bank || 'بنك إضافي'}: ${b.iban}`);
+                        }
+                    });
+                }
+
+                const stcOn = appState.stcActive;
+                const barqOn = appState.barqActive;
+
+                const cleanPhone = (appState.walletPhone || '').trim();
+                const phoneDisplayStr = cleanPhone ? `\u202A${cleanPhone}\u202C` : null;
+                const showPhone = (appState.walletDisplayMode === 'phone' || cleanPhone.length > 0) && phoneDisplayStr;
+
+                if (stcOn && barqOn) {
+                    lines.push(showPhone ? `📱 متاح برق وSTC Bank: ${phoneDisplayStr}` : `📱 متاح برق وSTC Bank: على نفس رقم (${appState.leader})`);
+                } else if (stcOn) {
+                    lines.push(showPhone ? `📱 متاح التحويل على STC Bank: ${phoneDisplayStr}` : `📱 متاح التحويل على STC Bank: على نفس رقم (${appState.leader})`);
+                } else if (barqOn) {
+                    lines.push(showPhone ? `📱 متاح التحويل على برق: ${phoneDisplayStr}` : `📱 متاح التحويل على برق: على نفس رقم (${appState.leader})`);
+                }
+                lines.push(`━━━━━━━━━━━━━━━━━━`);
+            }
+
+            if (appState.showSettlementsPlan) {
+                lines.push(`💸 التحويلات المطلوبة (المسواة):`);
+                if (calc.settlements.length === 0) {
+                    lines.push(`- لا توجد تحويلات مطلوبة، الحسابات متعادلة 🎉`);
+                } else {
+                    calc.settlements.forEach(st => {
+                        lines.push(`- ${st.from} يحوّل إلى ${st.to}: ${formatCurrency(st.amount)}`);
+                    });
+                }
             }
 
             return lines.join('\n');
         }
+
+        // Mode Switcher Events
+        modeAllMembersBtn.addEventListener('click', function() {
+            if (appState.participantsMode !== 'all') {
+                appState.participantsMode = 'all';
+                renderUI();
+            }
+        });
+
+        modeHeadcountPayersBtn.addEventListener('click', function() {
+            if (appState.participantsMode !== 'headcount') {
+                appState.participantsMode = 'headcount';
+                if ((parseInt(appState.totalHeadcount, 10) || 0) < appState.persons.length) {
+                    appState.totalHeadcount = appState.persons.length;
+                }
+                renderUI();
+            }
+        });
+
+        // Toggle Settlements Plan Event
+        toggleSettlementsBtn.addEventListener('click', function() {
+            appState.showSettlementsPlan = !appState.showSettlementsPlan;
+            renderUI();
+        });
+
+        // Smart Total Headcount Controls
+        totalHeadcountInput.addEventListener('input', function(e) {
+            let val = parseInt(e.target.value, 10);
+            if (isNaN(val) || val < 0) val = 0;
+            appState.totalHeadcount = Math.max(appState.persons.length, val);
+            renderUI();
+        });
+
+        totalHeadcountInput.addEventListener('blur', function(e) {
+            let val = parseInt(e.target.value, 10) || 0;
+            if (val < appState.persons.length) {
+                showToast(`تم ضبط العدد تلقائياً ليتطابق مع المسجلين (${appState.persons.length})`);
+            }
+            appState.totalHeadcount = Math.max(appState.persons.length, val);
+            renderUI();
+        });
+
+        decHeadcountBtn.addEventListener('click', function() {
+            const current = getEffectiveHeadcount();
+            if (current > appState.persons.length) {
+                appState.totalHeadcount = current - 1;
+                renderUI();
+            } else {
+                showToast(`لا يمكن تقليل العدد عن المسجلين بالاسم (${appState.persons.length})`);
+            }
+        });
+
+        incHeadcountBtn.addEventListener('click', function() {
+            appState.totalHeadcount = getEffectiveHeadcount() + 1;
+            renderUI();
+        });
 
         tripNameInput.addEventListener('input', function(e) {
             appState.tripName = e.target.value;
@@ -1298,15 +1661,35 @@
         addPersonForm.addEventListener('submit', function(e) {
             e.preventDefault();
             const name = personNameInput.value.trim();
-            if (name && !appState.persons.includes(name)) {
-                appState.persons.push(name);
-                if (!appState.leader) appState.leader = name;
-                appState.expenses.forEach(exp => {
-                    if (exp.targetPersons) exp.targetPersons.push(name);
-                });
-                personNameInput.value = '';
-                renderUI();
+            if (!name) return;
+            if (appState.persons.includes(name)) {
+                showToast(`الاسم (${name}) مضاف مسبقاً!`);
+                personNameInput.focus();
+                return;
             }
+            const prevHeadcount = getEffectiveHeadcount();
+            appState.persons.push(name);
+
+            // Automatic smart expansion if named contributors exceed total headcount
+            if (appState.participantsMode === 'headcount') {
+                if (appState.persons.length > prevHeadcount) {
+                    appState.totalHeadcount = appState.persons.length;
+                    if (prevHeadcount > 0) {
+                        showToast(`تمت زيادة العدد الإجمالي تلقائياً إلى ${appState.totalHeadcount}`);
+                    }
+                }
+            } else {
+                appState.totalHeadcount = appState.persons.length;
+            }
+
+            if (!appState.leader) appState.leader = name;
+            appState.expenses.forEach(exp => {
+                if (exp.isAllGroup && exp.targetPersons) {
+                    exp.targetPersons.push(name);
+                }
+            });
+            personNameInput.value = '';
+            renderUI();
         });
 
         window.removePerson = function(name) {
@@ -1318,6 +1701,9 @@
                         exp.targetPersons = exp.targetPersons.filter(p => p !== name);
                     }
                 });
+                if (appState.participantsMode === 'all') {
+                    appState.totalHeadcount = appState.persons.length;
+                }
                 if (appState.leader === name) {
                     appState.leader = appState.persons.length > 0 ? appState.persons[0] : '';
                 }
@@ -1330,16 +1716,40 @@
             const title = expenseTitleInput.value.trim();
             const payer = expensePayerSelect.value;
             const amount = parseFloat(expenseAmountInput.value);
-            const selectedTargets = getSelectedExpenseParticipants();
+            const selectedData = getSelectedExpenseData();
+
+            if (appState.persons.length === 0) {
+                showToast('أضف اسم الدافع في الخطوة الأولى أولاً');
+                personNameInput.focus();
+                return;
+            }
 
             if (title && payer && !isNaN(amount) && amount > 0) {
                 if (currentEditingExpenseId) {
                     const idx = appState.expenses.findIndex(e => e.id === currentEditingExpenseId);
                     if (idx !== -1) {
-                        appState.expenses[idx] = { id: currentEditingExpenseId, title, payer, amount, targetPersons: selectedTargets };
+                        appState.expenses[idx] = {
+                            id: currentEditingExpenseId,
+                            title,
+                            payer,
+                            amount,
+                            isAllGroup: selectedData.isAllGroup,
+                            includeUnnamed: selectedData.includeUnnamed,
+                            targetPersons: selectedData.targetPersons
+                        };
+                        showToast('تم حفظ تعديلات المصروف');
                     }
                 } else {
-                    appState.expenses.push({ id: Date.now(), title, payer, amount, targetPersons: selectedTargets });
+                    appState.expenses.push({
+                        id: Date.now(),
+                        title,
+                        payer,
+                        amount,
+                        isAllGroup: selectedData.isAllGroup,
+                        includeUnnamed: selectedData.includeUnnamed,
+                        targetPersons: selectedData.targetPersons
+                    });
+                    showToast('تمت إضافة المصروف بنجاح');
                 }
                 resetExpenseForm();
                 renderUI();
@@ -1361,7 +1771,8 @@
                     tripName: 'قطة الطلعة', leader: '', leaderBank: 'مصرف الراجحي',
                     leaderIban: '', additionalBanks: [], settlementMode: 'direct',
                     stcActive: false, barqActive: false, walletDisplayMode: 'name',
-                    walletPhone: '', persons: [], expenses: []
+                    walletPhone: '', participantsMode: 'all', totalHeadcount: 0,
+                    showSettlementsPlan: true, persons: [], expenses: []
                 };
                 resetExpenseForm();
                 renderUI();
@@ -1418,32 +1829,55 @@
             const td = 'padding:10px;border:1px solid #ede9ff;text-align:right;color:#18161a;';
 
             const expensesRows = appState.expenses.map(e => {
-                const t = (e.targetPersons && e.targetPersons.length) ? e.targetPersons : appState.persons;
-                const tStr = t.length === appState.persons.length ? 'الجميع' : t.join('، ');
+                const isAll = e.isAllGroup !== undefined ? e.isAllGroup : true;
+                let tStr = '';
+                if (isAll) {
+                    tStr = `الجميع (${calc.effectiveCount})`;
+                } else {
+                    const parts = [...(e.targetPersons || [])];
+                    if (e.includeUnnamed && calc.unnamedCount > 0) parts.push(`بقية المشاركين (${calc.unnamedCount})`);
+                    tStr = parts.join('، ') || `الجميع (${calc.effectiveCount})`;
+                }
                 return `<tr><td style="${td}">${escHtml(e.title)}</td><td style="${td}">${escHtml(e.payer)}</td><td style="${td};font-weight:700;color:#4823ff">${formatCurrency(e.amount)}</td><td style="${td}">${escHtml(tStr)}</td></tr>`;
             }).join('') || `<tr><td style="${td}" colspan="4">لا توجد مصاريف</td></tr>`;
 
-            const balanceRows = appState.persons.map(p => {
+            let balanceRows = appState.persons.map(p => {
                 const b = calc.balances[p];
                 const status = b.receivable > 0.005 ? `<span style="color:#4823ff;font-weight:700">له ${formatCurrency(b.receivable)}</span>`
                              : b.payable > 0.005 ? `<span style="color:#d97706;font-weight:700">عليه ${formatCurrency(b.payable)}</span>` : 'متساوي';
                 return `<tr><td style="${td};font-weight:600">${escHtml(p)}</td><td style="${td}">${formatCurrency(b.paid)}</td><td style="${td}">${formatCurrency(b.owed)}</td><td style="${td}">${status}</td></tr>`;
             }).join('');
 
+            if (calc.unnamedCount > 0) {
+                balanceRows += `<tr><td style="${td};font-weight:600">بقية المشاركين (${calc.unnamedCount})</td><td style="${td}">0.00 ر.س</td><td style="${td}">${formatCurrency(calc.unnamedTotalRounded)}</td><td style="${td};color:#d97706;font-weight:700">على الواحد ${formatCurrency(calc.unnamedPerPersonRounded)}</td></tr>`;
+            }
+
             const transferRows = calc.settlements.map(s =>
                 `<tr><td style="${td}">${escHtml(s.from)}</td><td style="${td}">${escHtml(s.to)}</td><td style="${td};font-weight:800;color:#4823ff">${formatCurrency(s.amount)}</td></tr>`
             ).join('') || `<tr><td style="${td}" colspan="3">الحسابات متعادلة 🎉</td></tr>`;
 
             let payInfo = '';
-            if (recipient) {
-                payInfo += `<div>👤 المستلم: <b>${escHtml(recipient)}</b></div>`;
+            if (hasLeader) {
+                payInfo += `<div>👤 المستلم: <b>${escHtml(appState.leader)}</b></div>`;
                 if ((appState.leaderIban || '').trim()) {
                     payInfo += `<div>🏦 ${escHtml(appState.leaderBank)}</div><div dir="ltr" style="text-align:right;font-family:monospace">${escHtml(appState.leaderIban)}</div>`;
                 }
+                if (appState.additionalBanks && appState.additionalBanks.length > 0) {
+                    appState.additionalBanks.forEach(b => {
+                        if ((b.iban || '').trim()) {
+                            payInfo += `<div>🏦 ${escHtml(b.bank || 'بنك إضافي')}: <span dir="ltr" style="font-family:monospace">${escHtml(b.iban)}</span></div>`;
+                        }
+                    });
+                }
                 if (wallets) {
-                    payInfo += `<div>📱 متاح ${wallets}: ${phone ? `<span dir="ltr">${escHtml(phone)}</span>` : 'على نفس رقم (' + escHtml(recipient) + ')'}</div>`;
+                    payInfo += `<div>📱 متاح ${wallets}: ${phone ? `<span dir="ltr">${escHtml(phone)}</span>` : 'على نفس رقم (' + escHtml(appState.leader) + ')'}</div>`;
                 }
             }
+
+            const transfersSectionHtml = appState.showSettlementsPlan ? `
+                <h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">💸 التحويلات المطلوبة</h3>
+                <table style="width:100%;border-collapse:collapse;background:#ffffff"><tr><th style="${th}">من</th><th style="${th}">إلى</th><th style="${th}">المبلغ</th></tr>${transferRows}</table>
+            ` : '';
 
             const wrap = document.createElement('div');
             wrap.setAttribute('dir', 'rtl');
@@ -1453,16 +1887,15 @@
                 <h1 style="font-size:32px;font-weight:800;margin:0 0 4px;color:#18161a">${escHtml(appState.tripName || 'قطة الطلعة')}</h1>
                 <div style="color:#898b91;margin-bottom:20px">${new Date().toLocaleDateString('ar-SA')}</div>
                 <div style="display:flex;gap:12px;margin-bottom:24px">
-                    <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">المشاركون<br><b style="font-size:22px;color:#4823ff">${appState.persons.length}</b></div>
-                    <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">الإجمالي<br><b style="font-size:22px;color:#4823ff">${formatCurrency(calc.totalExpenses)}</b></div>
+                    <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">المشاركون<br><b style="font-size:22px;color:#4823ff">${calc.effectiveCount}</b></div>
+                    <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">الإجمالي<br><b style="font-size:22px;color:#ee3a3a">${formatCurrency(calc.totalExpenses)}</b></div>
                     <div style="flex:1;padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">متوسط الفرد<br><b style="font-size:22px;color:#18161a">${formatCurrency(calc.perPerson)}</b></div>
                 </div>
                 <h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">🧾 سجل المصاريف</h3>
                 <table style="width:100%;border-collapse:collapse;background:#ffffff"><tr><th style="${th}">البيان</th><th style="${th}">الدافع</th><th style="${th}">المبلغ</th><th style="${th}">المتحملون</th></tr>${expensesRows}</table>
                 <h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">💳 الحساب النهائي</h3>
                 <table style="width:100%;border-collapse:collapse;background:#ffffff"><tr><th style="${th}">الاسم</th><th style="${th}">دفع</th><th style="${th}">نصيبه</th><th style="${th}">الصافي</th></tr>${balanceRows}</table>
-                <h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">💸 التحويلات المطلوبة</h3>
-                <table style="width:100%;border-collapse:collapse;background:#ffffff"><tr><th style="${th}">من</th><th style="${th}">إلى</th><th style="${th}">المبلغ</th></tr>${transferRows}</table>
+                ${transfersSectionHtml}
                 ${payInfo ? `<h3 style="font-size:16px;margin:18px 0 8px;color:#4823ff">🏦 تفاصيل التحويل</h3><div style="padding:16px;background:#ffffff;border:1px solid #d9d2ff;border-radius:20px">${payInfo}</div>` : ''}
             `;
             document.body.appendChild(wrap);
